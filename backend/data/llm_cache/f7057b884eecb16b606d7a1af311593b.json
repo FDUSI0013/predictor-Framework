@@ -1,0 +1,5 @@
+{
+  "response": "{\n  \"domain_type\": \"Order Fulfillment Process\",\n  \"process_description\": \"Handles the creation, preparation, dispatch, and delivery of orders, including packing, transit, customs clearance for exports, and exception handling like failed deliveries or damage inspection.\",\n  \"data_quality\": \"Good - consistent activity naming conventions and adequate event volume relative to traces\",\n  \"critical_activities\": [\"Create_Order\", \"Deliver\", \"Dispatch\"],\n  \"normalization_suggestions\": [\"Merge 'Pack_Order' and 'Express_Pack'\", \"Merge 'Dispatch' and 'Express_Dispatch'\"]\n}",
+  "created_at": "2026-02-12T21:40:35.280451",
+  "expires_at": "2026-02-19T21:40:35.280461"
+}

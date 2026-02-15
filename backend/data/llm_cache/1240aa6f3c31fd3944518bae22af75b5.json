@@ -1,0 +1,5 @@
+{
+  "response": "{\n  \"domain_type\": \"Loan Approval Process\",\n  \"process_description\": \"Manages loan applications from initial assessment and document collection through credit checks, appraisals, and verification, leading to approval, rejection, or escalation, and fund disbursement if approved.\",\n  \"data_quality\": \"Good - Consistent activity naming with underscores and reasonable event volume for a small dataset\",\n  \"critical_activities\": [\"Approve_Loan\", \"Reject_Loan\", \"Credit_Check\"],\n  \"normalization_suggestions\": []\n}",
+  "created_at": "2026-02-12T21:22:47.096179",
+  "expires_at": "2026-02-19T21:22:47.096189"
+}

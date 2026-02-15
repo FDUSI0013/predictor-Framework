@@ -1,0 +1,5 @@
+{
+  "response": "The most critical risk is the unusual activity transition in the Request_Documents stage, which deviates from typical patterns observed in training data and aligns with a 0% predicted probability for Close_Case. This could lead to significant process delays, potential case escalation, or compliance violations if the transition triggers unmodeled errors, extending the remaining 112.6 hours of processing time indefinitely. As an operator, immediately escalate the case to a process supervisor for a manual review of the activity log and alternative transition pathways to ensure accurate progression.",
+  "created_at": "2026-02-12T22:08:23.621852",
+  "expires_at": "2026-02-12T23:08:23.621865"
+}

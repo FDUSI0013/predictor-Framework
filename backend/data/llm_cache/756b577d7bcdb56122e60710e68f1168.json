@@ -1,0 +1,5 @@
+{
+  "response": "The most critical risk is the extended idle time of 45 hours in the Receive_Documents activity, which accounts for nearly the entire remaining process duration and stalls progress toward case closure. This delay could prevent achieving the predicted Close_Case outcome, result in regulatory non-compliance, or escalate operational costs due to prolonged resource allocation. As an operator, immediately contact the document submitter via phone or email to inquire about the status and request expedited delivery within the next 24 hours.",
+  "created_at": "2026-02-12T21:32:50.051057",
+  "expires_at": "2026-02-12T22:32:50.051074"
+}

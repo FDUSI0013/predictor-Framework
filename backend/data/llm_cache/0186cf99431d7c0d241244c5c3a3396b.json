@@ -1,0 +1,5 @@
+{
+  "response": "The most critical risk is the long idle time of 42.0 hours since the last activity in the Receive_Documents process, which exceeds the remaining estimated time of 38.0 hours and stalls overall progress. This delay could prevent the predicted Close_Case outcome (currently at 0% likelihood), leading to extended cycle times, increased operational costs, and potential case backlog. To mitigate, the operator should immediately contact the document submitter via phone or email to request an update on submission status and set a firm deadline of 24 hours for receipt.",
+  "created_at": "2026-02-12T22:08:37.535895",
+  "expires_at": "2026-02-12T23:08:37.535907"
+}

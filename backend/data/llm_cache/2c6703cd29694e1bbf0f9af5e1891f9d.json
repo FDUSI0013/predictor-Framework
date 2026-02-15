@@ -1,0 +1,5 @@
+{
+  "response": "Based on the current Close_Case activity after completing eight events, the process is highly likely to proceed next to Process_Payment, wrapping up in about half an hour, as this aligns with established patterns where cases at this stage typically transition to payment handling rather than ending immediately. The strongest driver is the historical frequency of Process_Payment occurring right after Close_Case, reinforced by the details of the recent activity and the normalized time already elapsed in the workflow. No significant risks are present, so you can confidently prepare resources for the upcoming payment step.",
+  "created_at": "2026-02-12T22:09:07.639529",
+  "expires_at": "2026-02-12T23:09:07.639539"
+}

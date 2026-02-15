@@ -1,0 +1,5 @@
+{
+  "response": "{\n  \"domain_type\": \"Manufacturing Order Fulfillment\",\n  \"process_description\": \"This process handles the creation, execution, and completion of work orders in a manufacturing setting, incorporating material allocation, quality inspections, packaging, and exception management for defects, breakdowns, and cancellations.\",\n  \"data_quality\": \"Good - consistent activity naming with adequate event volume for basic insights\",\n  \"critical_activities\": [\"Create_Work_Order\", \"Inline_Quality_Check\", \"Complete_Order\"],\n  \"normalization_suggestions\": [\"Merge 'Packaging' and 'Express_Packaging'\", \"Normalize 'Identify_Defect' and 'Identify_Critical_Defect' into severity variants\"]\n}",
+  "created_at": "2026-02-12T21:39:31.535340",
+  "expires_at": "2026-02-19T21:39:31.535353"
+}
