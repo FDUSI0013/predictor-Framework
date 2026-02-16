@@ -1,31 +1,55 @@
-# Process Failure Predictor
+# FD PrediX — AI-Powered Claims Intelligence
 
-A domain-agnostic process failure prediction demo application that uses machine learning to predict process outcomes from XES event logs.
+An enterprise-grade insurance claims risk prediction and process intelligence platform powered by machine learning and LLM-driven insights. Built to simulate a live operations console for insurance process analysts, FD PrediX provides real-time claim monitoring, AI-driven risk scoring, and actionable recommendations.
 
-## Features
+## Key Features
 
-- **Upload** - Parse and validate XES event logs
-- **Split** - Trace-aware temporal splitting (no data leakage)
-- **Train** - XGBoost models for multi-dimensional predictions
-- **Evaluate** - Comprehensive model metrics and calibration analysis
-- **Test** - Step-through simulator with LLM-powered recommendations
+### 🛡️ Live Claims Dashboard
+- Real-time monitoring of incoming insurance claims with AI-driven risk prediction
+- KPI tiles: total claims, high-risk alerts, average risk score, total claim amount
+- Live activity feed with toast notifications for newly ingested claims
+- Filterable claim queue with search, status, and risk-level filters
 
-### Prediction Capabilities
+### 📋 Claim Detail View
+- Deep-dive into individual claims with full event timeline
+- Risk gauge visualization with calibrated risk scores
+- AI-generated recommendations and risk factor analysis
+- Process timeline showing each activity with status indicators
 
-| Dimension | Description |
-|-----------|-------------|
-| **WHAT** | Next activity prediction with confidence scores |
-| **WHEN** | Remaining time with confidence intervals |
-| **HOW** | Process outcome prediction with calibrated probabilities |
-| **WHY** | Feature-based explanations with natural language insights (LLM-powered) |
-| **WHAT TO DO** | Contextual recommendations powered by Fulcrum AI |
+### ⚙️ Settings & Quick Setup
+- One-click Quick Setup wizard (Upload → Split → Train → Evaluate)
+- Model management with training status monitoring
+- Auto-ingestion engine controls (start/stop/status)
+- Pipeline configuration for data processing
+
+### 🤖 AI-Powered Intelligence (Fulcrum AI)
+- Natural language explanations of risk predictions
+- Contextual, actionable recommendations for claims processing
+- Risk narratives for identified issues
+- Optional LLM integration — system works fully without it using rule-based fallbacks
+
+### 🔄 Live Simulation & Auto-Ingestion
+- Auto-ingestion engine simulates real-time streaming claim events
+- Configurable ingestion intervals and batch sizes
+- Mimics daily operational inflow for demo scenarios
+- Seeded initial claims on startup for immediate dashboard population
+
+### 📊 Prediction Capabilities
+
+| Dimension       | Description                                                        |
+|-----------------|--------------------------------------------------------------------|
+| **WHAT**        | Next activity prediction with confidence scores                    |
+| **WHEN**        | Remaining time with confidence intervals                           |
+| **HOW**         | Process outcome prediction with calibrated probabilities           |
+| **WHY**         | Feature-based explanations with natural language insights (LLM)    |
+| **WHAT TO DO**  | Contextual recommendations powered by Fulcrum AI                   |
 
 ## Tech Stack
 
-- **Backend**: FastAPI, Python, XGBoost, scikit-learn
-- **Frontend**: React, TypeScript, Tailwind CSS, Vite
-- **Database**: SQLite
-- **LLM**: XAI Grok API via LangChain (optional, powered by Fulcrum AI)
+- **Backend**: FastAPI, Python 3.10+, XGBoost, scikit-learn, SQLite
+- **Frontend**: React 18, TypeScript, Tailwind CSS, Vite, TanStack Query
+- **LLM**: XAI Grok API via LangChain (optional, branded as Fulcrum AI)
+- **Deployment**: Docker Compose, Nginx, AWS EC2
 
 ---
 
@@ -66,6 +90,43 @@ npm run dev
 - **Frontend**: http://localhost:5173
 - **API Docs**: http://localhost:8000/docs
 
+On startup, the backend automatically:
+1. Initializes the SQLite database
+2. Seeds **15 initial claims** for the dashboard
+3. Starts the **auto-ingestion engine** for live claim streaming
+
+---
+
+## API Endpoints
+
+### Claims Dashboard
+| Method | Endpoint                         | Description                    |
+|--------|----------------------------------|--------------------------------|
+| GET    | `/api/claims/`                   | List claims (filter by status/risk) |
+| GET    | `/api/claims/{claim_id}`         | Get claim details              |
+| GET    | `/api/claims/stats`              | Dashboard KPI statistics       |
+| GET    | `/api/claims/feed`               | Live claims feed               |
+| POST   | `/api/claims/ingest`             | Trigger manual ingestion       |
+| POST   | `/api/claims/ingestion/start`    | Start auto-ingestion           |
+| POST   | `/api/claims/ingestion/stop`     | Stop auto-ingestion            |
+| GET    | `/api/claims/ingestion/status`   | Ingestion engine status        |
+
+### ML Pipeline
+| Method | Endpoint                         | Description                    |
+|--------|----------------------------------|--------------------------------|
+| POST   | `/api/upload`                    | Upload XES event log           |
+| POST   | `/api/split/{log_id}`            | Train/test split               |
+| POST   | `/api/train/{log_id}`            | Train XGBoost models           |
+| GET    | `/api/evaluate/{model_id}`       | Model evaluation metrics       |
+| POST   | `/api/predict/{model_id}`        | Run prediction on events       |
+
+### Simulator
+| Method | Endpoint                         | Description                    |
+|--------|----------------------------------|--------------------------------|
+| GET    | `/api/simulator/{model_id}/traces` | List available traces        |
+| POST   | `/api/simulator/{model_id}/load` | Load a trace for simulation    |
+| POST   | `/api/simulator/{model_id}/step` | Step forward in simulation     |
+
 ---
 
 ## Deploy to AWS EC2
@@ -78,8 +139,8 @@ npm run dev
 1. Go to AWS Console → EC2 → Launch Instance
 2. Choose **Ubuntu 22.04 LTS** (t2.micro for free tier, t3.small recommended)
 3. Configure Security Group:
-   - **SSH (22)** - Your IP
-   - **HTTP (80)** - Anywhere (0.0.0.0/0)
+   - **SSH (22)** — Your IP
+   - **HTTP (80)** — Anywhere (0.0.0.0/0)
 4. Create or select a key pair
 5. Launch and note the **Public IP**
 
@@ -125,19 +186,65 @@ LLM_DAILY_LIMIT_USD=10.0
 LLM_CACHE_ENABLED=true
 ```
 
-The LLM integration is optional - the system works fully without it using rule-based recommendations. When enabled, Fulcrum AI provides:
+The LLM integration is optional — the system works fully without it using rule-based recommendations. When enabled, Fulcrum AI provides:
 - Natural language explanations of predictions
 - Risk narratives for identified issues
 - Contextual, actionable recommendations
 
+## Project Structure
+
+```
+predictor-Framework/
+├── backend/
+│   ├── app/
+│   │   ├── api/              # FastAPI route handlers
+│   │   │   ├── claims.py     # Claims dashboard endpoints
+│   │   │   ├── upload.py     # XES file upload
+│   │   │   ├── split.py      # Data splitting
+│   │   │   ├── train.py      # Model training
+│   │   │   ├── evaluate.py   # Model evaluation
+│   │   │   ├── predict.py    # Prediction engine
+│   │   │   └── simulator.py  # Step-through simulator
+│   │   ├── core/             # Business logic
+│   │   │   ├── claims_engine.py    # Claim generation & ingestion
+│   │   │   ├── recommendations.py  # LLM recommendation engine
+│   │   │   ├── llm_service.py      # LLM service layer
+│   │   │   ├── trainer.py          # XGBoost model training
+│   │   │   ├── predictor.py        # Multi-dimensional predictor
+│   │   │   ├── feature_engineer.py # Feature extraction
+│   │   │   └── xes_parser.py       # XES log parser
+│   │   ├── database.py       # SQLite database layer
+│   │   └── main.py           # FastAPI app entry point
+│   ├── requirements.txt
+│   └── Dockerfile
+├── frontend/
+│   ├── src/
+│   │   ├── pages/
+│   │   │   ├── DashboardPage.tsx   # Live claims dashboard
+│   │   │   ├── ClaimDetailPage.tsx # Individual claim view
+│   │   │   └── SettingsPage.tsx    # Settings & quick setup
+│   │   ├── api/client.ts     # API client
+│   │   ├── App.tsx            # App shell with sidebar nav
+│   │   └── index.css          # Global styles
+│   └── package.json
+├── data/samples/              # Sample XES event logs
+├── deploy.sh                  # EC2 deployment script
+├── docker-compose.yml         # Docker orchestration
+└── README.md
+```
+
 ## Sample Data
 
 Multiple sample XES files are included for testing different domains:
-- `data/samples/sample_claims.xes` - Insurance claims process
-- `data/samples/sample_loans.xes` - Loan application process
-- `data/samples/sample_logistics.xes` - Logistics and delivery process
-- `data/samples/sample_manufacturing.xes` - Manufacturing workflow
+- `data/samples/sample_claims.xes` — Insurance claims process
+- `data/samples/sample_loans.xes` — Loan application process
+- `data/samples/sample_logistics.xes` — Logistics and delivery process
+- `data/samples/sample_manufacturing.xes` — Manufacturing workflow
 
 ## License
 
 MIT
+
+---
+
+© 2026 Fulcrum Digital. All rights reserved.
