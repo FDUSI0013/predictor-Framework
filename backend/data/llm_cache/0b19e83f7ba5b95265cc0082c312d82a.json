@@ -1,5 +1,5 @@
 {
-  "response": "The most critical risk is the unusual activity transition from Submit_Claim to a predicted Close_Case outcome (0% likelihood), which deviates from standard training patterns and could indicate a process error or fraud attempt. This may result in premature case closure, leading to compliance violations, financial losses, or delayed resolutions for the claimant. As an operator, immediately pause the workflow and manually review the claim's supporting documents and audit trail to confirm validity before proceeding, then escalate to a supervisor if anomalies are found.",
-  "created_at": "2026-02-12T21:36:47.587575",
-  "expires_at": "2026-02-12T22:36:47.587588"
+  "response": "The most critical risk is the unusual activity transition from Submit_Claim to Close_Case, which deviates significantly from trained patterns and carries a 0% predicted success rate. This could lead to erroneous case closure, resulting in financial losses, compliance violations, or prolonged resolution delays if the transition is invalid or indicative of an error/fraud. As an operator, immediately pause the process and manually review the claim details against standard protocols, then escalate to a supervisor for approval before advancing.",
+  "created_at": "2026-02-15T17:55:01.593960",
+  "expires_at": "2026-02-15T18:55:01.593977"
 }

@@ -284,6 +284,84 @@ export const api = {
             `${API_BASE}/simulator/${modelId}/state`
         )
     },
+
+    // Claims Dashboard
+    async getClaims(status?: string, riskLevel?: string) {
+        let url = `${API_BASE}/claims/`
+        const params: string[] = []
+        if (status) params.push(`status=${status}`)
+        if (riskLevel) params.push(`risk_level=${riskLevel}`)
+        if (params.length) url += `?${params.join('&')}`
+        return fetchJson<Claim[]>(url)
+    },
+
+    async getClaim(claimId: string) {
+        return fetchJson<Claim>(`${API_BASE}/claims/${claimId}`)
+    },
+
+    async getClaimsStats() {
+        return fetchJson<ClaimsStats>(`${API_BASE}/claims/stats`)
+    },
+
+    async getClaimsFeed(sinceMinutes = 5) {
+        return fetchJson<ClaimsFeed>(`${API_BASE}/claims/feed?since_minutes=${sinceMinutes}`)
+    },
+
+    async triggerIngestion(count = 3) {
+        return fetchJson<{ ingested: number; claims: Claim[] }>(`${API_BASE}/claims/ingest?count=${count}`, {
+            method: 'POST',
+        })
+    },
+
+    async startAutoIngestion() {
+        return fetchJson<{ status: string }>(`${API_BASE}/claims/ingestion/start`, { method: 'POST' })
+    },
+
+    async stopAutoIngestion() {
+        return fetchJson<{ status: string }>(`${API_BASE}/claims/ingestion/stop`, { method: 'POST' })
+    },
+
+    async getIngestionStatus() {
+        return fetchJson<{ running: boolean; total_ingested: number; last_ingested_at: string | null }>(
+            `${API_BASE}/claims/ingestion/status`
+        )
+    },
+}
+
+// Claims types
+interface Claim {
+    claim_id: string
+    claimant_name: string
+    claim_type: string
+    amount: number
+    submitted_at: string
+    current_status: string
+    current_activity: string
+    risk_score: number
+    risk_level: string
+    risk_factors: string[]
+    predicted_outcome: string
+    outcome_probability: number
+    assigned_agent: string
+    ai_recommendations: string[]
+    events: Array<{ activity: string; timestamp: string; resource?: string }>
+    created_at?: string
+}
+
+interface ClaimsStats {
+    total_claims: number
+    high_risk_claims: number
+    avg_risk_score: number
+    total_claim_amount: number
+    risk_distribution: Record<string, number>
+    status_distribution: Record<string, number>
+}
+
+interface ClaimsFeed {
+    claims: Claim[]
+    total_ingested: number
+    last_ingested_at: string | null
+    auto_ingestion_active: boolean
 }
 
 export type {
@@ -297,4 +375,8 @@ export type {
     SimulatorStepResult,
     SimulatorState,
     Event,
+    Claim,
+    ClaimsStats,
+    ClaimsFeed,
 }
+

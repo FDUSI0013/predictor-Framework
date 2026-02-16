@@ -116,6 +116,28 @@ def init_db():
         )
     """)
     
+    # Claims table (for insurance dashboard)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS claims (
+            claim_id TEXT PRIMARY KEY,
+            claimant_name TEXT,
+            claim_type TEXT,
+            amount REAL,
+            submitted_at TEXT,
+            current_status TEXT,
+            current_activity TEXT,
+            risk_score REAL,
+            risk_level TEXT,
+            risk_factors TEXT,
+            predicted_outcome TEXT,
+            outcome_probability REAL,
+            assigned_agent TEXT,
+            ai_recommendations TEXT,
+            events_json TEXT,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    
     conn.commit()
     conn.close()
 
@@ -163,6 +185,12 @@ def reset_demo():
     cursor.execute("DELETE FROM models")
     cursor.execute("DELETE FROM splits")
     cursor.execute("DELETE FROM event_logs")
+    
+    # Clear claims table and reseed
+    try:
+        cursor.execute("DELETE FROM claims")
+    except Exception:
+        pass  # Table might not exist yet
     
     conn.commit()
     conn.close()
@@ -481,6 +509,152 @@ def get_domain_context(log_id: str) -> Optional[Dict[str, Any]]:
     if row:
         return dict(row)
     return None
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CLAIMS OPERATIONS
+# ─────────────────────────────────────────────────────────────────────────────
+
+def save_claim(
+    claim_id: str,
+    claimant_name: str,
+    claim_type: str,
+    amount: float,
+    submitted_at: str,
+    current_status: str,
+    current_activity: str,
+    risk_score: float,
+    risk_level: str,
+    risk_factors: str,
+    predicted_outcome: str,
+    outcome_probability: float,
+    assigned_agent: str,
+    ai_recommendations: str,
+    events_json: str,
+):
+    """Save a claim to the database."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute("""
+        INSERT OR REPLACE INTO claims 
+        (claim_id, claimant_name, claim_type, amount, submitted_at,
+         current_status, current_activity, risk_score, risk_level,
+         risk_factors, predicted_outcome, outcome_probability,
+         assigned_agent, ai_recommendations, events_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (
+        claim_id, claimant_name, claim_type, amount, submitted_at,
+        current_status, current_activity, risk_score, risk_level,
+        risk_factors, predicted_outcome, outcome_probability,
+        assigned_agent, ai_recommendations, events_json
+    ))
+    
+    conn.commit()
+    conn.close()
+
+
+def get_claim(claim_id: str) -> Optional[Dict[str, Any]]:
+    """Get a single claim."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM claims WHERE claim_id = ?", (claim_id,))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def get_all_claims(
+    limit: int = 100,
+    status_filter: Optional[str] = None,
+    risk_filter: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """Get all claims with optional filters."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    query = "SELECT * FROM claims WHERE 1=1"
+    params = []
+    
+    if status_filter:
+        query += " AND current_status = ?"
+        params.append(status_filter)
+    if risk_filter:
+        query += " AND risk_level = ?"
+        params.append(risk_filter)
+    
+    query += " ORDER BY created_at DESC LIMIT ?"
+    params.append(limit)
+    
+    cursor.execute(query, params)
+    rows = cursor.fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def get_claims_stats() -> Dict[str, Any]:
+    """Get claims KPI statistics."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    # Total claims
+    cursor.execute("SELECT COUNT(*) as total FROM claims")
+    total = cursor.fetchone()["total"]
+    
+    # By risk level
+    cursor.execute("""
+        SELECT risk_level, COUNT(*) as count 
+        FROM claims GROUP BY risk_level
+    """)
+    risk_dist = {row["risk_level"]: row["count"] for row in cursor.fetchall()}
+    
+    # By status
+    cursor.execute("""
+        SELECT current_status, COUNT(*) as count 
+        FROM claims GROUP BY current_status
+    """)
+    status_dist = {row["current_status"]: row["count"] for row in cursor.fetchall()}
+    
+    # Average risk score
+    cursor.execute("SELECT AVG(risk_score) as avg_risk FROM claims")
+    avg_risk = cursor.fetchone()["avg_risk"] or 0
+    
+    # High risk count
+    cursor.execute("""
+        SELECT COUNT(*) as count FROM claims 
+        WHERE risk_level IN ('HIGH', 'CRITICAL')
+    """)
+    high_risk = cursor.fetchone()["count"]
+    
+    # Total claim amount
+    cursor.execute("SELECT SUM(amount) as total_amount FROM claims")
+    total_amount = cursor.fetchone()["total_amount"] or 0
+    
+    conn.close()
+    
+    return {
+        "total_claims": total,
+        "high_risk_claims": high_risk,
+        "avg_risk_score": round(avg_risk, 3),
+        "total_claim_amount": round(total_amount, 2),
+        "risk_distribution": risk_dist,
+        "status_distribution": status_dist,
+    }
+
+
+def get_recent_claims(minutes: int = 5) -> List[Dict[str, Any]]:
+    """Get claims created within the last N minutes."""
+    conn = get_connection()
+    cursor = conn.cursor()
+    
+    cursor.execute("""
+        SELECT * FROM claims 
+        WHERE created_at >= datetime('now', ? || ' minutes')
+        ORDER BY created_at DESC
+    """, (f"-{minutes}",))
+    rows = cursor.fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
 
 
 # Initialize database on module import
