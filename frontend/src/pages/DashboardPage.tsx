@@ -7,39 +7,55 @@ import {
     Activity, DollarSign, Zap, X
 } from 'lucide-react'
 import { api, Claim } from '../api/client'
+import ArchitectureModal from '../components/ArchitectureModal'
 
-// Status badge component
-function StatusBadge({ status }: { status: string }) {
-    const config: Record<string, { bg: string; text: string; dot: string }> = {
-        'Submitted': { bg: 'bg-blue-500/15', text: 'text-blue-400', dot: 'bg-blue-400' },
-        'Under Review': { bg: 'bg-yellow-500/15', text: 'text-yellow-400', dot: 'bg-yellow-400' },
-        'Docs Requested': { bg: 'bg-orange-500/15', text: 'text-orange-400', dot: 'bg-orange-400' },
-        'Docs Received': { bg: 'bg-teal-500/15', text: 'text-teal-400', dot: 'bg-teal-400' },
-        'Detailed Review': { bg: 'bg-indigo-500/15', text: 'text-indigo-400', dot: 'bg-indigo-400' },
-        'Fast-Tracked': { bg: 'bg-cyan-500/15', text: 'text-cyan-400', dot: 'bg-cyan-400' },
-        'Escalated': { bg: 'bg-orange-600/15', text: 'text-orange-500', dot: 'bg-orange-500' },
-        'Senior Review': { bg: 'bg-purple-500/15', text: 'text-purple-400', dot: 'bg-purple-400' },
-        'Under Investigation': { bg: 'bg-red-500/15', text: 'text-red-400', dot: 'bg-red-400 animate-pulse' },
-        'Investigation Active': { bg: 'bg-red-600/15', text: 'text-red-500', dot: 'bg-red-500 animate-pulse' },
-        'Investigation Complete': { bg: 'bg-amber-500/15', text: 'text-amber-400', dot: 'bg-amber-400' },
-        'Approved': { bg: 'bg-emerald-500/15', text: 'text-emerald-400', dot: 'bg-emerald-400' },
-        'Rejected': { bg: 'bg-red-700/15', text: 'text-red-500', dot: 'bg-red-500' },
-        'Rejection Sent': { bg: 'bg-red-800/15', text: 'text-red-600', dot: 'bg-red-600' },
-        'Payment Processing': { bg: 'bg-green-500/15', text: 'text-green-400', dot: 'bg-green-400' },
-        'Closed': { bg: 'bg-gray-500/15', text: 'text-gray-400', dot: 'bg-gray-400' },
+// ─── P&C 15-Stage Info ─────────────────────────────────────────────
+const STAGE_NAMES = [
+    "First Notice of Loss (FNOL)",
+    "Claim Registration",
+    "Policy Validation",
+    "Coverage Verification",
+    "Document Intake & Digitization",
+    "Fraud Pre-Screening",
+    "Loss Triage & Severity Assessment",
+    "Adjuster / Surveyor Assignment",
+    "Damage Assessment & Inspection",
+    "Estimate Validation",
+    "Liability Determination",
+    "Fraud Investigation (SIU Review)",
+    "Settlement Calculation",
+    "Approval & Adjudication",
+    "Payment & Claim Closure",
+]
+
+// ─── Stage badge component ─────────────────────────────────────────
+function StageBadge({ stageNumber }: { stageNumber: number }) {
+    // Color by position in lifecycle
+    let bg: string, text: string, dot: string
+    if (stageNumber <= 4) {
+        // Early stages — blue/teal
+        bg = 'bg-blue-500/15'; text = 'text-blue-400'; dot = 'bg-blue-400'
+    } else if (stageNumber <= 8) {
+        // Mid stages — yellow/orange
+        bg = 'bg-yellow-500/15'; text = 'text-yellow-400'; dot = 'bg-yellow-400'
+    } else if (stageNumber <= 12) {
+        // Investigation/assessment — orange/red
+        bg = 'bg-orange-500/15'; text = 'text-orange-400'; dot = 'bg-orange-400'
+    } else {
+        // Final stages — green/emerald
+        bg = 'bg-emerald-500/15'; text = 'text-emerald-400'; dot = 'bg-emerald-400'
     }
-    const c = config[status] || config['Submitted']
     return (
-        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${c.bg} ${c.text}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${c.dot}`}></span>
-            {status}
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${bg} ${text}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${dot}`}></span>
+            {stageNumber}/15
         </span>
     )
 }
 
 // Risk meter component
 function RiskMeter({ score, level }: { score: number; level: string }) {
-    const pct = Math.round(score * 100)
+    const pct = Math.round(score)
     const color = level === 'CRITICAL' ? '#ef4444'
         : level === 'HIGH' ? '#f97316'
             : level === 'MEDIUM' ? '#eab308'
@@ -82,12 +98,13 @@ function Toast({ claim, onClose }: { claim: Claim; onClose: () => void }) {
         <div className="animate-slide-up glass-card border-l-4 border-primary-400 p-4 flex items-start gap-3 shadow-2xl max-w-sm">
             <Bell className="w-5 h-5 text-primary-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-white">New Claim Ingested</p>
+                <p className="text-sm font-medium text-white">New P&C Claim Ingested</p>
                 <p className="text-xs text-dark-400 mt-0.5">
                     {claim.claim_id} — {claim.claimant_name}
                 </p>
-                <div className="mt-1">
+                <div className="mt-1 flex items-center gap-2">
                     <RiskBadge level={claim.risk_level} />
+                    <span className="text-xs text-dark-500">AI analysis complete</span>
                 </div>
             </div>
             <button onClick={onClose} className="text-dark-500 hover:text-white">
@@ -100,15 +117,16 @@ function Toast({ claim, onClose }: { claim: Claim; onClose: () => void }) {
 export default function DashboardPage() {
     const navigate = useNavigate()
     const [search, setSearch] = useState('')
-    const [filterStatus, setFilterStatus] = useState<string>('')
+    const [filterStage, setFilterStage] = useState<string>('')
     const [filterRisk, setFilterRisk] = useState<string>('')
     const [toasts, setToasts] = useState<Claim[]>([])
     const [lastFeedCheck, setLastFeedCheck] = useState<number>(0)
+    const [showArchitecture, setShowArchitecture] = useState(false)
 
     // Fetch claims
     const { data: claims, refetch: refetchClaims } = useQuery({
-        queryKey: ['claims', filterStatus, filterRisk],
-        queryFn: () => api.getClaims(filterStatus || undefined, filterRisk || undefined),
+        queryKey: ['claims', filterStage, filterRisk],
+        queryFn: () => api.getClaims(filterStage || undefined, filterRisk || undefined),
         refetchInterval: 15000,
     })
 
@@ -152,7 +170,7 @@ export default function DashboardPage() {
         const s = search.toLowerCase()
         return c.claim_id.toLowerCase().includes(s)
             || c.claimant_name.toLowerCase().includes(s)
-            || c.claim_type.toLowerCase().includes(s)
+            || (c.incident_type || '').toLowerCase().includes(s)
     })
 
     const formatAmount = (n: number) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
@@ -183,6 +201,12 @@ export default function DashboardPage() {
                         <h1 className="text-2xl font-bold text-white flex items-center gap-3">
                             <Shield className="w-7 h-7 text-primary-400" />
                             Claims Operations Dashboard
+                            <button
+                                onClick={() => setShowArchitecture(true)}
+                                className="text-xs font-medium px-2.5 py-1 rounded-full bg-gradient-to-r from-primary-500/15 to-purple-500/15 border border-primary-500/25 hover:border-primary-400/50 hover:from-primary-500/25 hover:to-purple-500/25 transition-all cursor-pointer group"
+                            >
+                                <span className="bg-gradient-to-r from-primary-400 to-purple-400 bg-clip-text text-transparent group-hover:text-primary-300">Powered by FD PrediX</span>
+                            </button>
                         </h1>
                         <p className="text-dark-400 text-sm mt-1">
                             Real-time AI-powered risk monitoring for insurance claims
@@ -207,7 +231,7 @@ export default function DashboardPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <KpiCard
                     icon={<Activity className="w-5 h-5" />}
-                    label="Active Claims"
+                    label="Active P&C Claims"
                     value={stats?.total_claims || 0}
                     color="primary"
                 />
@@ -228,7 +252,7 @@ export default function DashboardPage() {
                 <KpiCard
                     icon={<TrendingUp className="w-5 h-5" />}
                     label="Avg Risk Score"
-                    value={`${Math.round((stats?.avg_risk_score || 0) * 100)}%`}
+                    value={`${Math.round(stats?.avg_risk_score || 0)}%`}
                     color="yellow"
                     isString
                 />
@@ -253,7 +277,7 @@ export default function DashboardPage() {
                         <Search className="w-4 h-4 text-dark-400" />
                         <input
                             type="text"
-                            placeholder="Search claims by ID, name, or type..."
+                            placeholder="Search by claim ID, name, or incident type..."
                             value={search}
                             onChange={e => setSearch(e.target.value)}
                             className="bg-transparent border-none outline-none text-sm text-white placeholder-dark-500 w-full"
@@ -262,18 +286,14 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-2">
                         <Filter className="w-4 h-4 text-dark-400" />
                         <select
-                            value={filterStatus}
-                            onChange={e => setFilterStatus(e.target.value)}
+                            value={filterStage}
+                            onChange={e => setFilterStage(e.target.value)}
                             className="bg-dark-800 border border-dark-600 rounded-lg px-3 py-2 text-sm text-white"
                         >
-                            <option value="">All Statuses</option>
-                            <option value="Submitted">Submitted</option>
-                            <option value="Under Review">Under Review</option>
-                            <option value="Under Investigation">Under Investigation</option>
-                            <option value="Approved">Approved</option>
-                            <option value="Rejected">Rejected</option>
-                            <option value="Payment Processing">Payment Processing</option>
-                            <option value="Closed">Closed</option>
+                            <option value="">All Stages</option>
+                            {STAGE_NAMES.map(s => (
+                                <option key={s} value={s}>{s}</option>
+                            ))}
                         </select>
                         <select
                             value={filterRisk}
@@ -298,9 +318,9 @@ export default function DashboardPage() {
                             <tr className="border-b border-dark-700/50">
                                 <th className="text-left px-4 py-3 text-xs font-medium text-dark-400 uppercase tracking-wider">Claim ID</th>
                                 <th className="text-left px-4 py-3 text-xs font-medium text-dark-400 uppercase tracking-wider">Claimant</th>
-                                <th className="text-left px-4 py-3 text-xs font-medium text-dark-400 uppercase tracking-wider">Type</th>
+                                <th className="text-left px-4 py-3 text-xs font-medium text-dark-400 uppercase tracking-wider">Incident</th>
                                 <th className="text-right px-4 py-3 text-xs font-medium text-dark-400 uppercase tracking-wider">Amount</th>
-                                <th className="text-left px-4 py-3 text-xs font-medium text-dark-400 uppercase tracking-wider">Status</th>
+                                <th className="text-left px-4 py-3 text-xs font-medium text-dark-400 uppercase tracking-wider">Current Stage</th>
                                 <th className="text-left px-4 py-3 text-xs font-medium text-dark-400 uppercase tracking-wider" style={{ minWidth: 140 }}>AI Risk Score</th>
                                 <th className="text-left px-4 py-3 text-xs font-medium text-dark-400 uppercase tracking-wider">Outcome</th>
                                 <th className="text-left px-4 py-3 text-xs font-medium text-dark-400 uppercase tracking-wider">Submitted</th>
@@ -327,16 +347,16 @@ export default function DashboardPage() {
                                             <span className="text-sm text-white">{claim.claimant_name}</span>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-3 text-sm text-dark-300">{claim.claim_type}</td>
+                                    <td className="px-4 py-3 text-sm text-dark-300">{claim.incident_type || 'P&C'}</td>
                                     <td className="px-4 py-3 text-sm text-white font-medium text-right">
                                         {formatAmount(claim.amount)}
                                     </td>
                                     <td className="px-4 py-3">
-                                        <StatusBadge status={claim.current_status} />
+                                        <StageBadge stageNumber={claim.current_stage_number || 1} />
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="flex items-center gap-2">
-                                            <RiskMeter score={claim.risk_score} level={claim.risk_level} />
+                                            <RiskMeter score={claim.overall_risk_score} level={claim.risk_level} />
                                             <RiskBadge level={claim.risk_level} />
                                         </div>
                                     </td>
@@ -365,20 +385,26 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* Status Distribution - mini */}
-            {stats && Object.keys(stats.status_distribution).length > 0 && (
+            {/* Stage Distribution - mini */}
+            {stats && Object.keys(stats.stage_distribution || {}).length > 0 && (
                 <div className="glass-card mt-4 py-3 px-4">
                     <div className="flex items-center gap-6 overflow-x-auto">
-                        <span className="text-xs text-dark-400 font-medium flex-shrink-0">Distribution:</span>
-                        {Object.entries(stats.status_distribution).map(([status, count]) => (
-                            <div key={status} className="flex items-center gap-2 flex-shrink-0">
-                                <StatusBadge status={status} />
-                                <span className="text-xs text-dark-400 font-mono">{count}</span>
-                            </div>
-                        ))}
+                        <span className="text-xs text-dark-400 font-medium flex-shrink-0">Stage Distribution:</span>
+                        {Object.entries(stats.stage_distribution).map(([stage, count]) => {
+                            // Shorten stage names for display
+                            const short = stage.length > 20 ? stage.substring(0, 18) + '…' : stage
+                            return (
+                                <div key={stage} className="flex items-center gap-2 flex-shrink-0" title={stage}>
+                                    <span className="text-xs text-dark-300 font-medium">{short}</span>
+                                    <span className="text-xs text-dark-400 font-mono bg-dark-700/50 px-1.5 py-0.5 rounded">{count}</span>
+                                </div>
+                            )
+                        })}
                     </div>
                 </div>
             )}
+
+            <ArchitectureModal isOpen={showArchitecture} onClose={() => setShowArchitecture(false)} />
         </div>
     )
 }

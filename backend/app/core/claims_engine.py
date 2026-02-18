@@ -1,7 +1,7 @@
 """
-Claims Engine — Synthetic insurance claims generator and auto-ingestion system.
-Generates realistic insurance claim data and uses the trained ML model
-for risk predictions when available.
+Claims Engine — P&C Insurance Claims Generator and Auto-Ingestion System.
+Generates realistic Property & Casualty claim data with 15-stage lifecycle
+and uses the stage analyzer for AI-driven risk predictions.
 """
 import random
 import uuid
@@ -10,12 +10,29 @@ import json
 from datetime import datetime, timedelta
 from typing import List, Dict, Optional, Any
 
-# Insurance claim types
-CLAIM_TYPES = [
-    "Auto Collision", "Property Damage", "Health - Hospitalization",
-    "Life Insurance", "Auto Theft", "Home Fire", "Workers Compensation",
-    "Travel Insurance", "Health - Outpatient", "Liability Claim",
-    "Natural Disaster", "Professional Indemnity"
+from app.core.stage_analyzer import (
+    PC_STAGES, STAGE_COUNT,
+    analyze_all_stages, compute_overall_risk_score, get_all_stage_names,
+)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# CONSTANTS
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Single claim type
+CLAIM_TYPE = "Property & Casualty (P&C)"
+
+# P&C incident types
+INCIDENT_TYPES = [
+    "Fire", "Storm/Wind", "Water Damage", "Vandalism",
+    "Theft", "Hail Damage", "Lightning", "Structural Collapse",
+    "Burst Pipe", "Smoke Damage",
+]
+
+# Property types
+PROPERTY_TYPES = [
+    "Single Family Home", "Condominium", "Townhouse", "Commercial Building",
+    "Apartment Complex", "Warehouse", "Retail Store", "Office Building",
 ]
 
 # Realistic claimant names
@@ -24,7 +41,7 @@ FIRST_NAMES = [
     "Ashley", "William", "Amanda", "Richard", "Stephanie", "Joseph",
     "Jennifer", "Thomas", "Elizabeth", "Daniel", "Melissa", "Matthew",
     "Nicole", "Andrew", "Michelle", "Christopher", "Laura", "Kevin",
-    "Rachel", "Brian", "Samantha", "Mark", "Catherine"
+    "Rachel", "Brian", "Samantha", "Mark", "Catherine",
 ]
 
 LAST_NAMES = [
@@ -32,66 +49,35 @@ LAST_NAMES = [
     "Davis", "Rodriguez", "Martinez", "Anderson", "Taylor", "Thomas",
     "Hernandez", "Moore", "Martin", "Jackson", "Thompson", "White",
     "Lopez", "Lee", "Harris", "Clark", "Lewis", "Robinson", "Walker",
-    "Young", "Allen", "King", "Wright"
+    "Young", "Allen", "King", "Wright",
 ]
 
-# Insurance-domain activity labels mapped from XES
-ACTIVITY_STATUS_MAP = {
-    "Submit_Claim": "Submitted",
-    "Initial_Review": "Under Review",
-    "Request_Documents": "Docs Requested",
-    "Receive_Documents": "Docs Received",
-    "Detailed_Review": "Detailed Review",
-    "Fast_Track_Approval": "Fast-Tracked",
-    "Escalate": "Escalated",
-    "Senior_Review": "Senior Review",
-    "Flag_For_Investigation": "Under Investigation",
-    "Investigate": "Investigation Active",
-    "Complete_Investigation": "Investigation Complete",
-    "Approve_Claim": "Approved",
-    "Reject_Claim": "Rejected",
-    "Send_Rejection_Notice": "Rejection Sent",
-    "Process_Payment": "Payment Processing",
-    "Close_Case": "Closed",
-}
-
-# Status progression paths (common insurance claim flows)
-CLAIM_PATHS = [
-    # Fast approval
-    ["Submit_Claim", "Initial_Review", "Approve_Claim", "Process_Payment", "Close_Case"],
-    # Standard with documents
-    ["Submit_Claim", "Initial_Review", "Request_Documents", "Receive_Documents",
-     "Detailed_Review", "Approve_Claim", "Process_Payment", "Close_Case"],
-    # Fast track
-    ["Submit_Claim", "Initial_Review", "Fast_Track_Approval", "Process_Payment", "Close_Case"],
-    # Rejected
-    ["Submit_Claim", "Initial_Review", "Escalate", "Senior_Review",
-     "Reject_Claim", "Send_Rejection_Notice", "Close_Case"],
-    # Investigation then approval
-    ["Submit_Claim", "Initial_Review", "Flag_For_Investigation", "Investigate",
-     "Request_Documents", "Receive_Documents", "Complete_Investigation",
-     "Senior_Review", "Approve_Claim", "Process_Payment", "Close_Case"],
-    # Investigation then rejection
-    ["Submit_Claim", "Initial_Review", "Flag_For_Investigation", "Investigate",
-     "Complete_Investigation", "Reject_Claim", "Send_Rejection_Notice", "Close_Case"],
-    # Multiple document requests
-    ["Submit_Claim", "Initial_Review", "Request_Documents", "Receive_Documents",
-     "Request_Documents", "Receive_Documents", "Detailed_Review",
-     "Approve_Claim", "Process_Payment", "Close_Case"],
-    # Standard review and approval  
-    ["Submit_Claim", "Initial_Review", "Detailed_Review", "Approve_Claim",
-     "Process_Payment", "Close_Case"],
+# Street names for addresses
+STREETS = [
+    "Oak Street", "Maple Avenue", "Cedar Lane", "Pine Drive", "Elm Court",
+    "Washington Blvd", "Lincoln Road", "Main Street", "Park Avenue",
+    "Highland Drive", "Sunrise Way", "Lakeview Terrace", "River Road",
+    "Forest Hill Drive", "Meadow Lane", "Sunset Boulevard",
 ]
 
-AGENTS = ["Agent_A", "Agent_B", "Agent_C", "Senior_Agent", "Investigator"]
+CITIES = [
+    "Springfield", "Riverside", "Fairview", "Georgetown", "Franklin",
+    "Clinton", "Madison", "Arlington", "Burlington", "Chester",
+    "Dover", "Hartford", "Jackson", "Kingston", "Lancaster",
+]
+
+STATES = ["CA", "TX", "FL", "NY", "IL", "PA", "OH", "GA", "NC", "MI",
+          "NJ", "VA", "WA", "AZ", "MA", "TN", "IN", "MO", "MD", "WI"]
+
+# Agent names
+AGENTS = ["Agent_A", "Agent_B", "Agent_C", "Senior_Agent", "Field_Adjuster"]
 MANAGERS = ["Manager_1", "Manager_2"]
 
 
 def generate_claim_id() -> str:
-    """Generate a realistic claim ID."""
+    """Generate a realistic P&C claim ID."""
     num = random.randint(10000, 99999)
-    prefix = random.choice(["CLM", "INS", "POL"])
-    return f"{prefix}-2024-{num}"
+    return f"PC-2026-{num}"
 
 
 def generate_claimant_name() -> str:
@@ -99,238 +85,280 @@ def generate_claimant_name() -> str:
     return f"{random.choice(FIRST_NAMES)} {random.choice(LAST_NAMES)}"
 
 
-def generate_claim_amount(claim_type: str) -> float:
-    """Generate a realistic claim amount based on type."""
-    ranges = {
-        "Auto Collision": (2000, 45000),
-        "Property Damage": (5000, 150000),
-        "Health - Hospitalization": (10000, 200000),
-        "Life Insurance": (50000, 500000),
-        "Auto Theft": (8000, 60000),
-        "Home Fire": (20000, 300000),
-        "Workers Compensation": (5000, 75000),
-        "Travel Insurance": (500, 15000),
-        "Health - Outpatient": (200, 8000),
-        "Liability Claim": (10000, 250000),
-        "Natural Disaster": (15000, 400000),
-        "Professional Indemnity": (20000, 350000),
-    }
-    low, high = ranges.get(claim_type, (1000, 50000))
-    return round(random.uniform(low, high), 2)
+def generate_policy_number() -> str:
+    """Generate a realistic policy number."""
+    return f"POL-{random.choice(STATES)}-{random.randint(100000, 999999)}"
 
 
-def compute_risk_score(activity: str, path: List[str], step_index: int, claim_amount: float) -> float:
-    """
-    Compute a synthetic risk score (0.0 - 1.0) based on current activity,
-    claim amount, and progress through the process.
-    """
-    base_risk = 0.3
-    
-    # Activities that increase risk
-    high_risk_activities = {
-        "Flag_For_Investigation": 0.35,
-        "Investigate": 0.30,
-        "Escalate": 0.25,
-        "Reject_Claim": 0.40,
-        "Send_Rejection_Notice": 0.35,
-        "Request_Documents": 0.10,
-    }
-    
-    # Activities that decrease risk
-    low_risk_activities = {
-        "Approve_Claim": -0.25,
-        "Fast_Track_Approval": -0.30,
-        "Process_Payment": -0.20,
-        "Close_Case": -0.15,
-    }
-    
-    risk_mod = high_risk_activities.get(activity, low_risk_activities.get(activity, 0))
-    base_risk += risk_mod
-    
-    # Higher amounts = higher risk
-    if claim_amount > 100000:
-        base_risk += 0.15
-    elif claim_amount > 50000:
-        base_risk += 0.08
-    elif claim_amount > 20000:
-        base_risk += 0.03
-    
-    # Check if path leads to rejection
-    if "Reject_Claim" in path:
-        base_risk += 0.15
-    
-    # Early stages have more uncertainty
-    progress = step_index / max(len(path) - 1, 1)
-    if progress < 0.3:
-        base_risk += random.uniform(0, 0.1)
-    
-    # Add some randomness
-    base_risk += random.uniform(-0.05, 0.05)
-    
-    return max(0.05, min(0.95, base_risk))
+def generate_property_address() -> str:
+    """Generate a realistic property address."""
+    num = random.randint(100, 9999)
+    street = random.choice(STREETS)
+    city = random.choice(CITIES)
+    state = random.choice(STATES)
+    zipcode = random.randint(10000, 99999)
+    return f"{num} {street}, {city}, {state} {zipcode}"
+
+
+def generate_claim_amount() -> float:
+    """Generate a realistic P&C claim amount ($5K-$500K)."""
+    # Weighted toward lower amounts (more realistic distribution)
+    r = random.random()
+    if r < 0.4:
+        return round(random.uniform(5000, 25000), 2)
+    elif r < 0.7:
+        return round(random.uniform(25000, 75000), 2)
+    elif r < 0.85:
+        return round(random.uniform(75000, 150000), 2)
+    elif r < 0.95:
+        return round(random.uniform(150000, 300000), 2)
+    else:
+        return round(random.uniform(300000, 500000), 2)
 
 
 def risk_level_from_score(score: float) -> str:
-    """Convert risk score to level."""
-    if score >= 0.75:
+    """Convert overall risk score (0-100) to level string."""
+    if score >= 70:
         return "CRITICAL"
-    elif score >= 0.55:
+    elif score >= 50:
         return "HIGH"
-    elif score >= 0.35:
+    elif score >= 30:
         return "MEDIUM"
     else:
         return "LOW"
 
 
-def generate_risk_factors(activity: str, claim_type: str, amount: float, risk_score: float) -> List[str]:
-    """Generate contextual risk factors based on claim characteristics."""
-    factors = []
-    
-    if risk_score >= 0.6:
-        factors.append("Elevated claim amount relative to policy type")
-    
-    if activity in ("Flag_For_Investigation", "Investigate", "Complete_Investigation"):
-        factors.append("Claim flagged for fraud investigation")
-        factors.append("Inconsistencies detected in submitted documentation")
-    
-    if activity in ("Escalate", "Senior_Review"):
-        factors.append("Requires senior-level review — unusual claim pattern")
-    
-    if activity in ("Request_Documents", "Receive_Documents"):
-        factors.append("Missing or incomplete documentation")
-    
-    if amount > 100000:
-        factors.append(f"High-value claim (${amount:,.0f}) exceeds automated approval threshold")
-    
-    if claim_type in ("Auto Theft", "Home Fire", "Natural Disaster"):
-        factors.append(f"Claim type '{claim_type}' has historically higher dispute rate")
-    
-    if risk_score >= 0.7:
-        factors.append("Pattern similarity to previously rejected claims detected")
-    
-    if not factors:
-        factors.append("Standard processing — no significant risk indicators")
-    
-    return factors[:4]
-
-
-def generate_recommendations(risk_score: float, activity: str, claim_type: str) -> List[str]:
-    """Generate AI-powered recommendations based on claim state."""
-    recs = []
-    
-    if risk_score >= 0.7:
-        recs.append("Prioritize manual review — high probability of claim failure")
-        recs.append("Cross-reference claimant history for prior disputes")
-        recs.append("Request additional supporting documentation before proceeding")
-    elif risk_score >= 0.5:
-        recs.append("Flag for secondary review before approval")
-        recs.append("Verify documentation completeness against checklist")
-    else:
-        recs.append("Low risk — eligible for expedited processing")
-        recs.append("Auto-approval criteria met, pending final verification")
-    
-    if activity in ("Submit_Claim", "Initial_Review"):
-        recs.append("Run automated fraud detection checks")
-    
-    if activity in ("Request_Documents",):
-        recs.append("Send automated follow-up reminder to claimant")
-    
-    return recs[:4]
-
-
-def predict_outcome(path: List[str], risk_score: float) -> tuple:
-    """Predict claim outcome based on path and risk."""
-    if "Reject_Claim" in path:
-        return "Rejection", min(0.95, 0.6 + risk_score * 0.3)
-    elif "Approve_Claim" in path or "Fast_Track_Approval" in path:
-        return "Approval", min(0.95, 0.7 + (1 - risk_score) * 0.2)
-    else:
-        if risk_score > 0.6:
-            return "Rejection", 0.55 + risk_score * 0.2
+def predict_outcome(overall_risk: float) -> tuple:
+    """Predict claim outcome based on overall risk score."""
+    if overall_risk >= 65:
+        return "Rejection", min(0.95, 0.5 + overall_risk / 200)
+    elif overall_risk >= 40:
+        # Could go either way
+        if random.random() > 0.5:
+            return "Approval", min(0.90, 0.55 + (100 - overall_risk) / 200)
         else:
-            return "Approval", 0.6 + (1 - risk_score) * 0.2
+            return "Rejection", min(0.85, 0.45 + overall_risk / 200)
+    else:
+        return "Approval", min(0.95, 0.65 + (100 - overall_risk) / 200)
 
 
 def generate_single_claim(submitted_time: Optional[datetime] = None) -> Dict[str, Any]:
-    """Generate a single synthetic claim with all data."""
+    """Generate a single synthetic P&C claim with full 15-stage analysis."""
     claim_id = generate_claim_id()
     claimant = generate_claimant_name()
-    claim_type = random.choice(CLAIM_TYPES)
-    amount = generate_claim_amount(claim_type)
-    
-    # Pick a random path and a random progress point along it
-    path = random.choice(CLAIM_PATHS)
-    # Weighted toward earlier stages for more active claims
-    weights = [3, 3, 2, 2] + [1] * (len(path) - 4) if len(path) > 4 else [2, 2, 1, 1, 1]
-    weights = weights[:len(path)]
-    step_index = random.choices(range(len(path)), weights=weights, k=1)[0]
-    current_activity = path[step_index]
-    
-    # Generate timestamps for events up to current step
+    amount = generate_claim_amount()
+    incident_type = random.choice(INCIDENT_TYPES)
+    property_type = random.choice(PROPERTY_TYPES)
+    property_address = generate_property_address()
+    policy_number = generate_policy_number()
+
+    # Random current stage (weighted toward earlier stages for active claims)
+    weights = [4, 3, 3, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1]
+    current_stage_number = random.choices(range(1, STAGE_COUNT + 1), weights=weights, k=1)[0]
+    current_stage_name = PC_STAGES[current_stage_number - 1]["name"]
+
+    # Generate timestamps
     if submitted_time is None:
         submitted_time = datetime.now() - timedelta(
             hours=random.randint(1, 72),
-            minutes=random.randint(0, 59)
+            minutes=random.randint(0, 59),
         )
-    
+
+    # FNOL delay (hours between incident and first notice)
+    fnol_delay_hours = random.randint(0, 96)
+    has_documentation = random.random() > 0.3  # 70% have docs
+    prior_claims = random.choices([0, 1, 2, 3, 4], weights=[40, 30, 15, 10, 5], k=1)[0]
+
+    # Build claim data for analysis
+    claim_data = {
+        "claim_id": claim_id,
+        "amount": amount,
+        "incident_type": incident_type,
+        "current_stage_number": current_stage_number,
+        "has_documentation": has_documentation,
+        "prior_claims": prior_claims,
+        "fnol_delay_hours": fnol_delay_hours,
+    }
+
+    # Run AI analysis on all 15 stages
+    stage_analyses = analyze_all_stages(claim_data)
+    overall_risk = compute_overall_risk_score(stage_analyses)
+    risk_level = risk_level_from_score(overall_risk)
+    predicted_outcome, outcome_prob = predict_outcome(overall_risk)
+
+    # Generate events for completed stages
     events = []
     current_time = submitted_time
-    for i in range(step_index + 1):
-        resource = random.choice(AGENTS) if path[i] not in ("Submit_Claim",) else "Customer"
-        if "Manager" in path[i] or "Approve" in path[i] or "Reject" in path[i]:
+    for i in range(1, current_stage_number + 1):
+        stage_info = PC_STAGES[i - 1]
+        resource = "Customer" if i == 1 else random.choice(AGENTS)
+        if i >= 14:
             resource = random.choice(MANAGERS)
         events.append({
-            "activity": path[i],
+            "stage_number": i,
+            "stage_name": stage_info["name"],
             "timestamp": current_time.isoformat(),
             "resource": resource,
         })
         current_time += timedelta(
-            hours=random.randint(1, 24),
-            minutes=random.randint(0, 59)
+            hours=random.randint(2, 48),
+            minutes=random.randint(0, 59),
         )
-    
-    risk_score = compute_risk_score(current_activity, path, step_index, amount)
-    risk_level = risk_level_from_score(risk_score)
-    risk_factors = generate_risk_factors(current_activity, claim_type, amount, risk_score)
-    recs = generate_recommendations(risk_score, current_activity, claim_type)
-    predicted_outcome, outcome_prob = predict_outcome(path, risk_score)
-    status = ACTIVITY_STATUS_MAP.get(current_activity, current_activity)
+
     agent = random.choice(AGENTS)
-    
+
+    # Build top-level risk factors and recommendations from highest-risk stages
+    top_risk_stages = sorted(stage_analyses, key=lambda s: s["failure_probability"], reverse=True)[:3]
+    risk_factors = []
+    ai_recommendations = []
+    for trs in top_risk_stages:
+        if trs["failure_probability"] > 25:
+            risk_factors.extend(trs["risk_signals"][:2])
+            ai_recommendations.extend(trs["preventive_actions"][:2])
+
+    if not risk_factors:
+        risk_factors = ["Standard processing — no significant risk indicators"]
+    if not ai_recommendations:
+        ai_recommendations = ["Low risk — eligible for expedited processing"]
+
     return {
         "claim_id": claim_id,
         "claimant_name": claimant,
-        "claim_type": claim_type,
+        "claim_type": CLAIM_TYPE,
         "amount": amount,
+        "incident_type": incident_type,
+        "property_type": property_type,
+        "property_address": property_address,
+        "policy_number": policy_number,
         "submitted_at": submitted_time.isoformat(),
-        "current_status": status,
-        "current_activity": current_activity,
-        "risk_score": round(risk_score, 3),
+        "current_stage": current_stage_name,
+        "current_stage_number": current_stage_number,
+        "overall_risk_score": overall_risk,
         "risk_level": risk_level,
-        "risk_factors": json.dumps(risk_factors),
+        "risk_factors": json.dumps(risk_factors[:4]),
         "predicted_outcome": predicted_outcome,
         "outcome_probability": round(outcome_prob, 3),
         "assigned_agent": agent,
-        "ai_recommendations": json.dumps(recs),
+        "ai_recommendations": json.dumps(ai_recommendations[:4]),
         "events_json": json.dumps(events),
+        "stage_analyses_json": json.dumps(stage_analyses),
     }
 
 
-def generate_seed_claims(count: int = 12) -> List[Dict[str, Any]]:
-    """Generate initial batch of claims for dashboard seeding."""
+def generate_claim_from_submission(form_data: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Generate a claim from customer portal form submission.
+    Uses the form data to create a realistic claim starting at stage 1.
+    """
+    claim_id = generate_claim_id()
+    submitted_time = datetime.now()
+
+    claimant_name = form_data.get("claimant_name", generate_claimant_name())
+    amount = float(form_data.get("estimated_damage", random.uniform(5000, 100000)))
+    incident_type = form_data.get("incident_type", random.choice(INCIDENT_TYPES))
+    property_type = form_data.get("property_type", random.choice(PROPERTY_TYPES))
+    property_address = form_data.get("property_address", generate_property_address())
+    policy_number = form_data.get("policy_number", generate_policy_number())
+
+    # New claims always start at stage 1
+    current_stage_number = 1
+    current_stage_name = PC_STAGES[0]["name"]
+
+    # FNOL delay from form
+    incident_date_str = form_data.get("incident_date")
+    if incident_date_str:
+        try:
+            incident_date = datetime.fromisoformat(incident_date_str)
+            fnol_delay_hours = max(0, int((submitted_time - incident_date).total_seconds() / 3600))
+        except (ValueError, TypeError):
+            fnol_delay_hours = random.randint(0, 48)
+    else:
+        fnol_delay_hours = random.randint(0, 48)
+
+    has_documentation = form_data.get("has_documentation", False)
+    prior_claims = random.randint(0, 3)
+
+    claim_data = {
+        "claim_id": claim_id,
+        "amount": amount,
+        "incident_type": incident_type,
+        "current_stage_number": current_stage_number,
+        "has_documentation": has_documentation,
+        "prior_claims": prior_claims,
+        "fnol_delay_hours": fnol_delay_hours,
+    }
+
+    stage_analyses = analyze_all_stages(claim_data)
+    overall_risk = compute_overall_risk_score(stage_analyses)
+    risk_level = risk_level_from_score(overall_risk)
+    predicted_outcome, outcome_prob = predict_outcome(overall_risk)
+
+    events = [{
+        "stage_number": 1,
+        "stage_name": current_stage_name,
+        "timestamp": submitted_time.isoformat(),
+        "resource": "Customer",
+    }]
+
+    # Build top-level risk factors and recommendations
+    top_risk_stages = sorted(stage_analyses, key=lambda s: s["failure_probability"], reverse=True)[:3]
+    risk_factors = []
+    ai_recommendations = []
+    for trs in top_risk_stages:
+        if trs["failure_probability"] > 25:
+            risk_factors.extend(trs["risk_signals"][:2])
+            ai_recommendations.extend(trs["preventive_actions"][:2])
+
+    if not risk_factors:
+        risk_factors = ["Standard processing — no significant risk indicators"]
+    if not ai_recommendations:
+        ai_recommendations = ["Low risk — eligible for expedited processing"]
+
+    agent = random.choice(AGENTS)
+
+    return {
+        "claim_id": claim_id,
+        "claimant_name": claimant_name,
+        "claim_type": CLAIM_TYPE,
+        "amount": amount,
+        "incident_type": incident_type,
+        "property_type": property_type,
+        "property_address": property_address,
+        "policy_number": policy_number,
+        "submitted_at": submitted_time.isoformat(),
+        "current_stage": current_stage_name,
+        "current_stage_number": current_stage_number,
+        "overall_risk_score": overall_risk,
+        "risk_level": risk_level,
+        "risk_factors": json.dumps(risk_factors[:4]),
+        "predicted_outcome": predicted_outcome,
+        "outcome_probability": round(outcome_prob, 3),
+        "assigned_agent": agent,
+        "ai_recommendations": json.dumps(ai_recommendations[:4]),
+        "events_json": json.dumps(events),
+        "stage_analyses_json": json.dumps(stage_analyses),
+    }
+
+
+def generate_seed_claims(count: int = 15) -> List[Dict[str, Any]]:
+    """Generate initial batch of P&C claims for dashboard seeding."""
     claims = []
     for i in range(count):
         submitted = datetime.now() - timedelta(
             hours=random.randint(2, 96),
-            minutes=random.randint(0, 59)
+            minutes=random.randint(0, 59),
         )
         claims.append(generate_single_claim(submitted))
     return claims
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# AUTO-INGESTION ENGINE
+# ─────────────────────────────────────────────────────────────────────────────
+
 class AutoIngestionEngine:
-    """Background engine that periodically ingests new claims."""
-    
+    """Background engine that periodically ingests new P&C claims."""
+
     def __init__(self, interval_min: int = 45, interval_max: int = 90):
         self.interval_min = interval_min
         self.interval_max = interval_max
@@ -338,15 +366,15 @@ class AutoIngestionEngine:
         self._task = None
         self.ingested_count = 0
         self.last_ingested_at = None
-    
+
     async def start(self):
         """Start the auto-ingestion background loop."""
         if self.running:
             return
         self.running = True
         self._task = asyncio.create_task(self._ingestion_loop())
-        print("✓ Auto-ingestion engine started")
-    
+        print("✓ Auto-ingestion engine started (P&C claims)")
+
     async def stop(self):
         """Stop the auto-ingestion engine."""
         self.running = False
@@ -357,48 +385,48 @@ class AutoIngestionEngine:
             except asyncio.CancelledError:
                 pass
         print("⚠ Auto-ingestion engine stopped")
-    
+
     async def _ingestion_loop(self):
         """Main ingestion loop."""
         from app.database import save_claim
-        
+
         while self.running:
             try:
                 wait_time = random.randint(self.interval_min, self.interval_max)
                 await asyncio.sleep(wait_time)
-                
+
                 if not self.running:
                     break
-                
-                # Generate 1-3 new claims
+
+                # Generate 1-3 new P&C claims
                 count = random.randint(1, 3)
                 for _ in range(count):
                     claim = generate_single_claim()
                     save_claim(**claim)
                     self.ingested_count += 1
-                
+
                 self.last_ingested_at = datetime.now().isoformat()
-                print(f"📋 Auto-ingested {count} new claim(s) (total: {self.ingested_count})")
-                
+                print(f"📋 Auto-ingested {count} new P&C claim(s) (total: {self.ingested_count})")
+
             except asyncio.CancelledError:
                 break
             except Exception as e:
                 print(f"Auto-ingestion error: {e}")
                 await asyncio.sleep(10)
-    
+
     async def manual_ingest(self, count: int = 3) -> List[Dict[str, Any]]:
-        """Manually trigger ingestion of N claims."""
+        """Manually trigger ingestion of N P&C claims."""
         from app.database import save_claim
-        
+
         claims = []
         for _ in range(count):
             claim = generate_single_claim()
             save_claim(**claim)
             claims.append(claim)
             self.ingested_count += 1
-        
+
         self.last_ingested_at = datetime.now().isoformat()
-        print(f"📋 Manually ingested {count} claim(s)")
+        print(f"📋 Manually ingested {count} P&C claim(s)")
         return claims
 
 

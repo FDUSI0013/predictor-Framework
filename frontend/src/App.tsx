@@ -2,15 +2,17 @@ import { useState, useEffect } from 'react'
 import { Routes, Route, Link, useLocation } from 'react-router-dom'
 import {
     LayoutDashboard, Settings, Shield,
-    ChevronLeft, ChevronRight
+    ChevronLeft, ChevronRight, FileEdit
 } from 'lucide-react'
 
 import DashboardPage from './pages/DashboardPage'
 import ClaimDetailPage from './pages/ClaimDetailPage'
+import CustomerPortalPage from './pages/CustomerPortalPage'
 import SettingsPage from './pages/SettingsPage'
 
 const navItems = [
     { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
+    { path: '/submit-claim', icon: FileEdit, label: 'Submit Claim' },
     { path: '/settings', icon: Settings, label: 'Settings' },
 ]
 
@@ -128,6 +130,7 @@ function App() {
                     <Routes>
                         <Route path="/" element={<DashboardPage />} />
                         <Route path="/claim/:claimId" element={<ClaimDetailPage />} />
+                        <Route path="/submit-claim" element={<CustomerPortalPage />} />
                         <Route path="/settings" element={<SettingsPage />} />
                     </Routes>
                 </main>

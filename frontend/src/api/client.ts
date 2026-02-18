@@ -1,8 +1,13 @@
 /**
  * API client for communicating with the backend
+ * FD PrediX — P&C Claims Intelligence Platform
  */
 
 const API_BASE = '/api'
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Shared Types
+// ─────────────────────────────────────────────────────────────────────────────
 
 interface DomainAnalysis {
     domain_type?: string
@@ -136,6 +141,90 @@ interface SimulatorState {
     is_complete: boolean
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// P&C Claims Types (15-Stage Lifecycle)
+// ─────────────────────────────────────────────────────────────────────────────
+
+interface StageAnalysis {
+    stage_number: number
+    stage_name: string
+    stage_short: string
+    stage_status: 'completed' | 'current' | 'upcoming'
+    failure_probability: number
+    confidence_score: number
+    risk_signals: string[]
+    contributing_features: Array<{ feature: string; importance: number }>
+    data_anomalies: string[]
+    missing_documentation: string[]
+    fraud_indicators: string[]
+    preventive_actions: string[]
+    impact_narrative: string
+}
+
+interface Claim {
+    claim_id: string
+    claimant_name: string
+    claim_type: string
+    amount: number
+    incident_type: string
+    property_type: string
+    property_address: string
+    policy_number: string
+    submitted_at: string
+    current_stage: string
+    current_stage_number: number
+    overall_risk_score: number
+    risk_level: string
+    risk_factors: string[]
+    predicted_outcome: string
+    outcome_probability: number
+    assigned_agent: string
+    ai_recommendations: string[]
+    events: Array<{ stage_number: number; stage_name: string; timestamp: string; resource?: string }>
+    stage_analyses: StageAnalysis[]
+    created_at?: string
+}
+
+interface ClaimsStats {
+    total_claims: number
+    high_risk_claims: number
+    avg_risk_score: number
+    total_claim_amount: number
+    risk_distribution: Record<string, number>
+    stage_distribution: Record<string, number>
+}
+
+interface ClaimsFeed {
+    claims: Claim[]
+    total_ingested: number
+    last_ingested_at: string | null
+    auto_ingestion_active: boolean
+}
+
+interface ClaimSubmission {
+    claimant_name: string
+    policy_number: string
+    incident_type: string
+    incident_date: string
+    incident_description: string
+    property_type: string
+    property_address: string
+    estimated_damage: number
+    has_documentation: boolean
+    email: string
+    phone: string
+}
+
+interface StageInfo {
+    number: number
+    name: string
+    short: string
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HTTP helpers
+// ─────────────────────────────────────────────────────────────────────────────
+
 async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
     const response = await fetch(url, {
         ...options,
@@ -152,6 +241,10 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
 
     return response.json()
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// API Methods
+// ─────────────────────────────────────────────────────────────────────────────
 
 export const api = {
     // Upload
@@ -285,11 +378,12 @@ export const api = {
         )
     },
 
-    // Claims Dashboard
-    async getClaims(status?: string, riskLevel?: string) {
+    // ─── Claims Dashboard (P&C 15-Stage Lifecycle) ──────────────────────────
+
+    async getClaims(stage?: string, riskLevel?: string) {
         let url = `${API_BASE}/claims/`
         const params: string[] = []
-        if (status) params.push(`status=${status}`)
+        if (stage) params.push(`stage=${encodeURIComponent(stage)}`)
         if (riskLevel) params.push(`risk_level=${riskLevel}`)
         if (params.length) url += `?${params.join('&')}`
         return fetchJson<Claim[]>(url)
@@ -305,6 +399,27 @@ export const api = {
 
     async getClaimsFeed(sinceMinutes = 5) {
         return fetchJson<ClaimsFeed>(`${API_BASE}/claims/feed?since_minutes=${sinceMinutes}`)
+    },
+
+    async getClaimStages(claimId: string) {
+        return fetchJson<{ claim_id: string; current_stage_number: number; overall_risk_score: number; stages: StageAnalysis[] }>(
+            `${API_BASE}/claims/${claimId}/stages`
+        )
+    },
+
+    async getStageDetail(claimId: string, stageNumber: number) {
+        return fetchJson<StageAnalysis>(`${API_BASE}/claims/${claimId}/stages/${stageNumber}`)
+    },
+
+    async getStageList() {
+        return fetchJson<{ stages: StageInfo[]; total: number }>(`${API_BASE}/claims/stages`)
+    },
+
+    async submitClaim(data: ClaimSubmission) {
+        return fetchJson<{ message: string; claim: Claim }>(`${API_BASE}/claims/submit`, {
+            method: 'POST',
+            body: JSON.stringify(data),
+        })
     },
 
     async triggerIngestion(count = 3) {
@@ -328,42 +443,6 @@ export const api = {
     },
 }
 
-// Claims types
-interface Claim {
-    claim_id: string
-    claimant_name: string
-    claim_type: string
-    amount: number
-    submitted_at: string
-    current_status: string
-    current_activity: string
-    risk_score: number
-    risk_level: string
-    risk_factors: string[]
-    predicted_outcome: string
-    outcome_probability: number
-    assigned_agent: string
-    ai_recommendations: string[]
-    events: Array<{ activity: string; timestamp: string; resource?: string }>
-    created_at?: string
-}
-
-interface ClaimsStats {
-    total_claims: number
-    high_risk_claims: number
-    avg_risk_score: number
-    total_claim_amount: number
-    risk_distribution: Record<string, number>
-    status_distribution: Record<string, number>
-}
-
-interface ClaimsFeed {
-    claims: Claim[]
-    total_ingested: number
-    last_ingested_at: string | null
-    auto_ingestion_active: boolean
-}
-
 export type {
     UploadResponse,
     DomainAnalysis,
@@ -378,5 +457,7 @@ export type {
     Claim,
     ClaimsStats,
     ClaimsFeed,
+    ClaimSubmission,
+    StageAnalysis,
+    StageInfo,
 }
-

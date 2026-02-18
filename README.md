@@ -1,10 +1,10 @@
-# FD PrediX — AI-Powered Claims Intelligence
+# Insurance Claims Portal — FD PrediX
 
-An enterprise-grade insurance claims risk prediction and process intelligence platform powered by machine learning and LLM-driven insights. Built to simulate a live operations console for insurance process analysts, FD PrediX provides real-time claim monitoring, AI-driven risk scoring, and actionable recommendations.
+An enterprise-grade insurance claims intelligence platform powered by machine learning and LLM-driven insights. Built for both insurance process analysts and policyholders, FD PrediX provides real-time claim monitoring, AI-driven risk scoring, and a seamless claim submission experience.
 
 ## Key Features
 
-### 🛡️ Live Claims Dashboard
+### 🛡️ Claims Operations Dashboard
 - Real-time monitoring of incoming insurance claims with AI-driven risk prediction
 - KPI tiles: total claims, high-risk alerts, average risk score, total claim amount
 - Live activity feed with toast notifications for newly ingested claims
@@ -15,6 +15,11 @@ An enterprise-grade insurance claims risk prediction and process intelligence pl
 - Risk gauge visualization with calibrated risk scores
 - AI-generated recommendations and risk factor analysis
 - Process timeline showing each activity with status indicators
+
+### 📝 Customer Portal
+- Professional claim submission interface for policyholders
+- Streamlined documentation and incident reporting
+- Real-time submission confirmation and status tracking
 
 ### ⚙️ Settings & Quick Setup
 - One-click Quick Setup wizard (Upload → Split → Train → Evaluate)
@@ -145,6 +150,31 @@ On startup, the backend automatically:
 5. Launch and note the **Public IP**
 
 ### Step 2: Deploy
+
+#### Option A: Deploy from Local Machine (No GitHub Required)
+
+From your **local machine** (PowerShell / Terminal), use `scp` to copy the project:
+
+```bash
+# From your local machine — copy the entire project to EC2
+scp -i your-key.pem -r ./predictor-Framework-bestver ubuntu@YOUR_EC2_PUBLIC_IP:~/process-failure-predictor
+```
+
+Then SSH in and run the deploy script:
+
+```bash
+# Connect to EC2
+ssh -i your-key.pem ubuntu@YOUR_EC2_PUBLIC_IP
+
+# Navigate to project
+cd ~/process-failure-predictor
+
+# Run deployment script
+chmod +x deploy.sh
+./deploy.sh
+```
+
+#### Option B: Deploy from GitHub
 
 ```bash
 # Connect to EC2

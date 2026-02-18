@@ -59,7 +59,7 @@ async def startup():
     seed_claims = generate_seed_claims(count=15)
     for claim in seed_claims:
         save_claim(**claim)
-    print(f"✓ Seeded {len(seed_claims)} initial claims for dashboard")
+    print(f"✓ Seeded {len(seed_claims)} P&C claims (15-stage lifecycle)")
     
     # Start auto-ingestion engine
     ingestion = get_ingestion_engine()

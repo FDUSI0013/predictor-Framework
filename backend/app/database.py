@@ -116,17 +116,21 @@ def init_db():
         )
     """)
     
-    # Claims table (for insurance dashboard)
+    # Claims table (for insurance dashboard — P&C 15-stage lifecycle)
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS claims (
             claim_id TEXT PRIMARY KEY,
             claimant_name TEXT,
             claim_type TEXT,
             amount REAL,
+            incident_type TEXT,
+            property_type TEXT,
+            property_address TEXT,
+            policy_number TEXT,
             submitted_at TEXT,
-            current_status TEXT,
-            current_activity TEXT,
-            risk_score REAL,
+            current_stage TEXT,
+            current_stage_number INTEGER DEFAULT 1,
+            overall_risk_score REAL,
             risk_level TEXT,
             risk_factors TEXT,
             predicted_outcome TEXT,
@@ -134,6 +138,7 @@ def init_db():
             assigned_agent TEXT,
             ai_recommendations TEXT,
             events_json TEXT,
+            stage_analyses_json TEXT,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
     """)
@@ -188,12 +193,21 @@ def reset_demo():
     
     # Clear claims table and reseed
     try:
-        cursor.execute("DELETE FROM claims")
+        cursor.execute("DROP TABLE IF EXISTS claims")
     except Exception:
         pass  # Table might not exist yet
     
+    # Clear domain contexts
+    try:
+        cursor.execute("DELETE FROM domain_contexts")
+    except Exception:
+        pass
+    
     conn.commit()
     conn.close()
+    
+    # Recreate claims table with new P&C schema
+    init_db()
     
     print("✓ Demo mode: cleared all data for fresh start")
 
@@ -521,9 +535,9 @@ def save_claim(
     claim_type: str,
     amount: float,
     submitted_at: str,
-    current_status: str,
-    current_activity: str,
-    risk_score: float,
+    current_stage: str,
+    current_stage_number: int,
+    overall_risk_score: float,
     risk_level: str,
     risk_factors: str,
     predicted_outcome: str,
@@ -531,23 +545,30 @@ def save_claim(
     assigned_agent: str,
     ai_recommendations: str,
     events_json: str,
+    stage_analyses_json: str = "[]",
+    incident_type: str = "",
+    property_type: str = "",
+    property_address: str = "",
+    policy_number: str = "",
 ):
-    """Save a claim to the database."""
+    """Save a P&C claim to the database."""
     conn = get_connection()
     cursor = conn.cursor()
     
     cursor.execute("""
         INSERT OR REPLACE INTO claims 
-        (claim_id, claimant_name, claim_type, amount, submitted_at,
-         current_status, current_activity, risk_score, risk_level,
+        (claim_id, claimant_name, claim_type, amount, incident_type,
+         property_type, property_address, policy_number, submitted_at,
+         current_stage, current_stage_number, overall_risk_score, risk_level,
          risk_factors, predicted_outcome, outcome_probability,
-         assigned_agent, ai_recommendations, events_json)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         assigned_agent, ai_recommendations, events_json, stage_analyses_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
-        claim_id, claimant_name, claim_type, amount, submitted_at,
-        current_status, current_activity, risk_score, risk_level,
+        claim_id, claimant_name, claim_type, amount, incident_type,
+        property_type, property_address, policy_number, submitted_at,
+        current_stage, current_stage_number, overall_risk_score, risk_level,
         risk_factors, predicted_outcome, outcome_probability,
-        assigned_agent, ai_recommendations, events_json
+        assigned_agent, ai_recommendations, events_json, stage_analyses_json
     ))
     
     conn.commit()
@@ -566,7 +587,7 @@ def get_claim(claim_id: str) -> Optional[Dict[str, Any]]:
 
 def get_all_claims(
     limit: int = 100,
-    status_filter: Optional[str] = None,
+    stage_filter: Optional[str] = None,
     risk_filter: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     """Get all claims with optional filters."""
@@ -576,9 +597,9 @@ def get_all_claims(
     query = "SELECT * FROM claims WHERE 1=1"
     params = []
     
-    if status_filter:
-        query += " AND current_status = ?"
-        params.append(status_filter)
+    if stage_filter:
+        query += " AND current_stage = ?"
+        params.append(stage_filter)
     if risk_filter:
         query += " AND risk_level = ?"
         params.append(risk_filter)
@@ -608,15 +629,15 @@ def get_claims_stats() -> Dict[str, Any]:
     """)
     risk_dist = {row["risk_level"]: row["count"] for row in cursor.fetchall()}
     
-    # By status
+    # By current stage
     cursor.execute("""
-        SELECT current_status, COUNT(*) as count 
-        FROM claims GROUP BY current_status
+        SELECT current_stage, COUNT(*) as count 
+        FROM claims GROUP BY current_stage
     """)
-    status_dist = {row["current_status"]: row["count"] for row in cursor.fetchall()}
+    stage_dist = {row["current_stage"]: row["count"] for row in cursor.fetchall()}
     
-    # Average risk score
-    cursor.execute("SELECT AVG(risk_score) as avg_risk FROM claims")
+    # Average risk score (0-100 scale)
+    cursor.execute("SELECT AVG(overall_risk_score) as avg_risk FROM claims")
     avg_risk = cursor.fetchone()["avg_risk"] or 0
     
     # High risk count
@@ -635,10 +656,10 @@ def get_claims_stats() -> Dict[str, Any]:
     return {
         "total_claims": total,
         "high_risk_claims": high_risk,
-        "avg_risk_score": round(avg_risk, 3),
+        "avg_risk_score": round(avg_risk, 1),
         "total_claim_amount": round(total_amount, 2),
         "risk_distribution": risk_dist,
-        "status_distribution": status_dist,
+        "stage_distribution": stage_dist,
     }
 
 
