@@ -1,0 +1,9 @@
+# Ignore local environment files that can contain secrets
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Keep a template file if you want to document required variables
+!.env.example
+!**/.env.example

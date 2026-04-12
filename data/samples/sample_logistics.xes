@@ -1,0 +1,543 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<log xes.version="1.0" xmlns="http://www.xes-standard.org/">
+    <extension name="Concept" prefix="concept" uri="http://www.xes-standard.org/concept.xesext"/>
+    <extension name="Time" prefix="time" uri="http://www.xes-standard.org/time.xesext"/>
+    <extension name="Organizational" prefix="org" uri="http://www.xes-standard.org/org.xesext"/>
+    
+    <global scope="trace">
+        <string key="concept:name" value="DEFAULT"/>
+    </global>
+    <global scope="event">
+        <string key="concept:name" value="DEFAULT"/>
+        <date key="time:timestamp" value="1970-01-01T00:00:00.000+00:00"/>
+    </global>
+    
+    <string key="concept:name" value="Sample Logistics Shipment Process"/>
+    
+    <!-- Trace 1: Successful delivery - standard route -->
+    <trace>
+        <string key="concept:name" value="SHIP_001"/>
+        <event>
+            <string key="concept:name" value="Create_Order"/>
+            <date key="time:timestamp" value="2024-01-01T08:00:00.000+00:00"/>
+            <string key="org:resource" value="Customer_Service"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Pick_Items"/>
+            <date key="time:timestamp" value="2024-01-01T10:00:00.000+00:00"/>
+            <string key="org:resource" value="Warehouse_A"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Pack_Order"/>
+            <date key="time:timestamp" value="2024-01-01T11:30:00.000+00:00"/>
+            <string key="org:resource" value="Packing_Team"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Quality_Check"/>
+            <date key="time:timestamp" value="2024-01-01T12:00:00.000+00:00"/>
+            <string key="org:resource" value="QC_Inspector"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Load_Truck"/>
+            <date key="time:timestamp" value="2024-01-01T14:00:00.000+00:00"/>
+            <string key="org:resource" value="Loading_Crew"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Dispatch"/>
+            <date key="time:timestamp" value="2024-01-01T15:00:00.000+00:00"/>
+            <string key="org:resource" value="Dispatcher"/>
+        </event>
+        <event>
+            <string key="concept:name" value="In_Transit"/>
+            <date key="time:timestamp" value="2024-01-01T16:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_1"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Deliver"/>
+            <date key="time:timestamp" value="2024-01-02T10:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_1"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Confirm_Delivery"/>
+            <date key="time:timestamp" value="2024-01-02T10:15:00.000+00:00"/>
+            <string key="org:resource" value="Customer_Service"/>
+        </event>
+    </trace>
+    
+    <!-- Trace 2: Delivery with customs clearance -->
+    <trace>
+        <string key="concept:name" value="SHIP_002"/>
+        <event>
+            <string key="concept:name" value="Create_Order"/>
+            <date key="time:timestamp" value="2024-01-02T09:00:00.000+00:00"/>
+            <string key="org:resource" value="Customer_Service"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Pick_Items"/>
+            <date key="time:timestamp" value="2024-01-02T11:00:00.000+00:00"/>
+            <string key="org:resource" value="Warehouse_B"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Pack_Order"/>
+            <date key="time:timestamp" value="2024-01-02T13:00:00.000+00:00"/>
+            <string key="org:resource" value="Packing_Team"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Quality_Check"/>
+            <date key="time:timestamp" value="2024-01-02T14:00:00.000+00:00"/>
+            <string key="org:resource" value="QC_Inspector"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Prepare_Export_Docs"/>
+            <date key="time:timestamp" value="2024-01-02T15:00:00.000+00:00"/>
+            <string key="org:resource" value="Export_Team"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Load_Truck"/>
+            <date key="time:timestamp" value="2024-01-03T08:00:00.000+00:00"/>
+            <string key="org:resource" value="Loading_Crew"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Dispatch"/>
+            <date key="time:timestamp" value="2024-01-03T09:00:00.000+00:00"/>
+            <string key="org:resource" value="Dispatcher"/>
+        </event>
+        <event>
+            <string key="concept:name" value="In_Transit"/>
+            <date key="time:timestamp" value="2024-01-03T10:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_2"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Customs_Clearance"/>
+            <date key="time:timestamp" value="2024-01-04T09:00:00.000+00:00"/>
+            <string key="org:resource" value="Customs_Broker"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Resume_Transit"/>
+            <date key="time:timestamp" value="2024-01-05T08:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_2"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Deliver"/>
+            <date key="time:timestamp" value="2024-01-06T14:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_2"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Confirm_Delivery"/>
+            <date key="time:timestamp" value="2024-01-06T14:30:00.000+00:00"/>
+            <string key="org:resource" value="Customer_Service"/>
+        </event>
+    </trace>
+    
+    <!-- Trace 3: Failed delivery - address issue -->
+    <trace>
+        <string key="concept:name" value="SHIP_003"/>
+        <event>
+            <string key="concept:name" value="Create_Order"/>
+            <date key="time:timestamp" value="2024-01-03T08:00:00.000+00:00"/>
+            <string key="org:resource" value="Customer_Service"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Pick_Items"/>
+            <date key="time:timestamp" value="2024-01-03T10:00:00.000+00:00"/>
+            <string key="org:resource" value="Warehouse_A"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Pack_Order"/>
+            <date key="time:timestamp" value="2024-01-03T11:00:00.000+00:00"/>
+            <string key="org:resource" value="Packing_Team"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Quality_Check"/>
+            <date key="time:timestamp" value="2024-01-03T12:00:00.000+00:00"/>
+            <string key="org:resource" value="QC_Inspector"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Load_Truck"/>
+            <date key="time:timestamp" value="2024-01-03T14:00:00.000+00:00"/>
+            <string key="org:resource" value="Loading_Crew"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Dispatch"/>
+            <date key="time:timestamp" value="2024-01-03T15:00:00.000+00:00"/>
+            <string key="org:resource" value="Dispatcher"/>
+        </event>
+        <event>
+            <string key="concept:name" value="In_Transit"/>
+            <date key="time:timestamp" value="2024-01-03T16:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_3"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Delivery_Failed"/>
+            <date key="time:timestamp" value="2024-01-04T10:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_3"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Contact_Customer"/>
+            <date key="time:timestamp" value="2024-01-04T11:00:00.000+00:00"/>
+            <string key="org:resource" value="Customer_Service"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Update_Address"/>
+            <date key="time:timestamp" value="2024-01-04T14:00:00.000+00:00"/>
+            <string key="org:resource" value="Customer_Service"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Reattempt_Delivery"/>
+            <date key="time:timestamp" value="2024-01-05T10:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_3"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Deliver"/>
+            <date key="time:timestamp" value="2024-01-05T14:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_3"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Confirm_Delivery"/>
+            <date key="time:timestamp" value="2024-01-05T14:15:00.000+00:00"/>
+            <string key="org:resource" value="Customer_Service"/>
+        </event>
+    </trace>
+    
+    <!-- Trace 4: Express delivery -->
+    <trace>
+        <string key="concept:name" value="SHIP_004"/>
+        <event>
+            <string key="concept:name" value="Create_Order"/>
+            <date key="time:timestamp" value="2024-01-04T07:00:00.000+00:00"/>
+            <string key="org:resource" value="Customer_Service"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Priority_Pick"/>
+            <date key="time:timestamp" value="2024-01-04T08:00:00.000+00:00"/>
+            <string key="org:resource" value="Warehouse_A"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Express_Pack"/>
+            <date key="time:timestamp" value="2024-01-04T08:30:00.000+00:00"/>
+            <string key="org:resource" value="Express_Team"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Quality_Check"/>
+            <date key="time:timestamp" value="2024-01-04T09:00:00.000+00:00"/>
+            <string key="org:resource" value="QC_Inspector"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Load_Truck"/>
+            <date key="time:timestamp" value="2024-01-04T09:30:00.000+00:00"/>
+            <string key="org:resource" value="Loading_Crew"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Express_Dispatch"/>
+            <date key="time:timestamp" value="2024-01-04T10:00:00.000+00:00"/>
+            <string key="org:resource" value="Dispatcher"/>
+        </event>
+        <event>
+            <string key="concept:name" value="In_Transit"/>
+            <date key="time:timestamp" value="2024-01-04T10:30:00.000+00:00"/>
+            <string key="org:resource" value="Express_Driver"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Deliver"/>
+            <date key="time:timestamp" value="2024-01-04T16:00:00.000+00:00"/>
+            <string key="org:resource" value="Express_Driver"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Confirm_Delivery"/>
+            <date key="time:timestamp" value="2024-01-04T16:15:00.000+00:00"/>
+            <string key="org:resource" value="Customer_Service"/>
+        </event>
+    </trace>
+    
+    <!-- Trace 5: Delivery with damage inspection -->
+    <trace>
+        <string key="concept:name" value="SHIP_005"/>
+        <event>
+            <string key="concept:name" value="Create_Order"/>
+            <date key="time:timestamp" value="2024-01-05T09:00:00.000+00:00"/>
+            <string key="org:resource" value="Customer_Service"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Pick_Items"/>
+            <date key="time:timestamp" value="2024-01-05T11:00:00.000+00:00"/>
+            <string key="org:resource" value="Warehouse_B"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Pack_Order"/>
+            <date key="time:timestamp" value="2024-01-05T13:00:00.000+00:00"/>
+            <string key="org:resource" value="Packing_Team"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Quality_Check"/>
+            <date key="time:timestamp" value="2024-01-05T14:00:00.000+00:00"/>
+            <string key="org:resource" value="QC_Inspector"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Load_Truck"/>
+            <date key="time:timestamp" value="2024-01-05T15:00:00.000+00:00"/>
+            <string key="org:resource" value="Loading_Crew"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Dispatch"/>
+            <date key="time:timestamp" value="2024-01-05T16:00:00.000+00:00"/>
+            <string key="org:resource" value="Dispatcher"/>
+        </event>
+        <event>
+            <string key="concept:name" value="In_Transit"/>
+            <date key="time:timestamp" value="2024-01-05T17:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_1"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Report_Damage"/>
+            <date key="time:timestamp" value="2024-01-06T09:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_1"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Inspect_Damage"/>
+            <date key="time:timestamp" value="2024-01-06T11:00:00.000+00:00"/>
+            <string key="org:resource" value="QC_Inspector"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Return_To_Warehouse"/>
+            <date key="time:timestamp" value="2024-01-06T14:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_1"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Repack_Order"/>
+            <date key="time:timestamp" value="2024-01-07T09:00:00.000+00:00"/>
+            <string key="org:resource" value="Packing_Team"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Quality_Check"/>
+            <date key="time:timestamp" value="2024-01-07T10:00:00.000+00:00"/>
+            <string key="org:resource" value="QC_Inspector"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Load_Truck"/>
+            <date key="time:timestamp" value="2024-01-07T11:00:00.000+00:00"/>
+            <string key="org:resource" value="Loading_Crew"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Dispatch"/>
+            <date key="time:timestamp" value="2024-01-07T12:00:00.000+00:00"/>
+            <string key="org:resource" value="Dispatcher"/>
+        </event>
+        <event>
+            <string key="concept:name" value="In_Transit"/>
+            <date key="time:timestamp" value="2024-01-07T13:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_2"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Deliver"/>
+            <date key="time:timestamp" value="2024-01-08T10:00:00.000+00:00"/>
+            <string key="org:resource" value="Driver_2"/>
+        </event>
+        <event>
+            <string key="concept:name" value="Confirm_Delivery"/>
+            <date key="time:timestamp" value="2024-01-08T10:15:00.000+00:00"/>
+            <string key="org:resource" value="Customer_Service"/>
+        </event>
+    </trace>
+    
+    <!-- Trace 6-20: Additional traces -->
+    <trace>
+        <string key="concept:name" value="SHIP_006"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-06T08:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Pick_Items"/><date key="time:timestamp" value="2024-01-06T10:00:00.000+00:00"/><string key="org:resource" value="Warehouse_A"/></event>
+        <event><string key="concept:name" value="Pack_Order"/><date key="time:timestamp" value="2024-01-06T11:00:00.000+00:00"/><string key="org:resource" value="Packing_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-06T12:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-06T14:00:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Dispatch"/><date key="time:timestamp" value="2024-01-06T15:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-06T16:00:00.000+00:00"/><string key="org:resource" value="Driver_1"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-07T10:00:00.000+00:00"/><string key="org:resource" value="Driver_1"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-07T10:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_007"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-07T09:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Pick_Items"/><date key="time:timestamp" value="2024-01-07T11:00:00.000+00:00"/><string key="org:resource" value="Warehouse_B"/></event>
+        <event><string key="concept:name" value="Pack_Order"/><date key="time:timestamp" value="2024-01-07T12:30:00.000+00:00"/><string key="org:resource" value="Packing_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-07T13:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-07T14:00:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Dispatch"/><date key="time:timestamp" value="2024-01-07T15:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-07T16:00:00.000+00:00"/><string key="org:resource" value="Driver_2"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-08T11:00:00.000+00:00"/><string key="org:resource" value="Driver_2"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-08T11:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_008"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-08T08:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Priority_Pick"/><date key="time:timestamp" value="2024-01-08T09:00:00.000+00:00"/><string key="org:resource" value="Warehouse_A"/></event>
+        <event><string key="concept:name" value="Express_Pack"/><date key="time:timestamp" value="2024-01-08T09:30:00.000+00:00"/><string key="org:resource" value="Express_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-08T10:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-08T10:30:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Express_Dispatch"/><date key="time:timestamp" value="2024-01-08T11:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-08T11:30:00.000+00:00"/><string key="org:resource" value="Express_Driver"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-08T17:00:00.000+00:00"/><string key="org:resource" value="Express_Driver"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-08T17:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_009"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-09T08:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Pick_Items"/><date key="time:timestamp" value="2024-01-09T10:00:00.000+00:00"/><string key="org:resource" value="Warehouse_A"/></event>
+        <event><string key="concept:name" value="Pack_Order"/><date key="time:timestamp" value="2024-01-09T11:00:00.000+00:00"/><string key="org:resource" value="Packing_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-09T12:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-09T14:00:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Dispatch"/><date key="time:timestamp" value="2024-01-09T15:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-09T16:00:00.000+00:00"/><string key="org:resource" value="Driver_3"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-10T10:00:00.000+00:00"/><string key="org:resource" value="Driver_3"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-10T10:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_010"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-10T09:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Pick_Items"/><date key="time:timestamp" value="2024-01-10T11:00:00.000+00:00"/><string key="org:resource" value="Warehouse_B"/></event>
+        <event><string key="concept:name" value="Pack_Order"/><date key="time:timestamp" value="2024-01-10T12:00:00.000+00:00"/><string key="org:resource" value="Packing_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-10T13:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Prepare_Export_Docs"/><date key="time:timestamp" value="2024-01-10T14:00:00.000+00:00"/><string key="org:resource" value="Export_Team"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-11T08:00:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Dispatch"/><date key="time:timestamp" value="2024-01-11T09:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-11T10:00:00.000+00:00"/><string key="org:resource" value="Driver_1"/></event>
+        <event><string key="concept:name" value="Customs_Clearance"/><date key="time:timestamp" value="2024-01-12T09:00:00.000+00:00"/><string key="org:resource" value="Customs_Broker"/></event>
+        <event><string key="concept:name" value="Resume_Transit"/><date key="time:timestamp" value="2024-01-13T08:00:00.000+00:00"/><string key="org:resource" value="Driver_1"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-14T14:00:00.000+00:00"/><string key="org:resource" value="Driver_1"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-14T14:30:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_011"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-11T08:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Pick_Items"/><date key="time:timestamp" value="2024-01-11T10:00:00.000+00:00"/><string key="org:resource" value="Warehouse_A"/></event>
+        <event><string key="concept:name" value="Pack_Order"/><date key="time:timestamp" value="2024-01-11T11:00:00.000+00:00"/><string key="org:resource" value="Packing_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-11T12:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-11T14:00:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Dispatch"/><date key="time:timestamp" value="2024-01-11T15:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-11T16:00:00.000+00:00"/><string key="org:resource" value="Driver_2"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-12T10:00:00.000+00:00"/><string key="org:resource" value="Driver_2"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-12T10:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_012"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-12T09:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Pick_Items"/><date key="time:timestamp" value="2024-01-12T11:00:00.000+00:00"/><string key="org:resource" value="Warehouse_B"/></event>
+        <event><string key="concept:name" value="Pack_Order"/><date key="time:timestamp" value="2024-01-12T12:00:00.000+00:00"/><string key="org:resource" value="Packing_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-12T13:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-12T14:00:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Dispatch"/><date key="time:timestamp" value="2024-01-12T15:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-12T16:00:00.000+00:00"/><string key="org:resource" value="Driver_3"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-13T11:00:00.000+00:00"/><string key="org:resource" value="Driver_3"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-13T11:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_013"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-13T07:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Priority_Pick"/><date key="time:timestamp" value="2024-01-13T08:00:00.000+00:00"/><string key="org:resource" value="Warehouse_A"/></event>
+        <event><string key="concept:name" value="Express_Pack"/><date key="time:timestamp" value="2024-01-13T08:30:00.000+00:00"/><string key="org:resource" value="Express_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-13T09:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-13T09:30:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Express_Dispatch"/><date key="time:timestamp" value="2024-01-13T10:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-13T10:30:00.000+00:00"/><string key="org:resource" value="Express_Driver"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-13T16:00:00.000+00:00"/><string key="org:resource" value="Express_Driver"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-13T16:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_014"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-14T08:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Pick_Items"/><date key="time:timestamp" value="2024-01-14T10:00:00.000+00:00"/><string key="org:resource" value="Warehouse_A"/></event>
+        <event><string key="concept:name" value="Pack_Order"/><date key="time:timestamp" value="2024-01-14T11:00:00.000+00:00"/><string key="org:resource" value="Packing_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-14T12:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-14T14:00:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Dispatch"/><date key="time:timestamp" value="2024-01-14T15:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-14T16:00:00.000+00:00"/><string key="org:resource" value="Driver_1"/></event>
+        <event><string key="concept:name" value="Delivery_Failed"/><date key="time:timestamp" value="2024-01-15T10:00:00.000+00:00"/><string key="org:resource" value="Driver_1"/></event>
+        <event><string key="concept:name" value="Contact_Customer"/><date key="time:timestamp" value="2024-01-15T11:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Reattempt_Delivery"/><date key="time:timestamp" value="2024-01-16T10:00:00.000+00:00"/><string key="org:resource" value="Driver_1"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-16T14:00:00.000+00:00"/><string key="org:resource" value="Driver_1"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-16T14:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_015"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-15T09:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Pick_Items"/><date key="time:timestamp" value="2024-01-15T11:00:00.000+00:00"/><string key="org:resource" value="Warehouse_B"/></event>
+        <event><string key="concept:name" value="Pack_Order"/><date key="time:timestamp" value="2024-01-15T12:00:00.000+00:00"/><string key="org:resource" value="Packing_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-15T13:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-15T14:00:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Dispatch"/><date key="time:timestamp" value="2024-01-15T15:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-15T16:00:00.000+00:00"/><string key="org:resource" value="Driver_2"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-16T10:00:00.000+00:00"/><string key="org:resource" value="Driver_2"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-16T10:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_016"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-16T08:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Pick_Items"/><date key="time:timestamp" value="2024-01-16T10:00:00.000+00:00"/><string key="org:resource" value="Warehouse_A"/></event>
+        <event><string key="concept:name" value="Pack_Order"/><date key="time:timestamp" value="2024-01-16T11:00:00.000+00:00"/><string key="org:resource" value="Packing_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-16T12:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-16T14:00:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Dispatch"/><date key="time:timestamp" value="2024-01-16T15:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-16T16:00:00.000+00:00"/><string key="org:resource" value="Driver_3"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-17T10:00:00.000+00:00"/><string key="org:resource" value="Driver_3"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-17T10:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_017"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-17T09:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Pick_Items"/><date key="time:timestamp" value="2024-01-17T11:00:00.000+00:00"/><string key="org:resource" value="Warehouse_B"/></event>
+        <event><string key="concept:name" value="Pack_Order"/><date key="time:timestamp" value="2024-01-17T12:00:00.000+00:00"/><string key="org:resource" value="Packing_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-17T13:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-17T14:00:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Dispatch"/><date key="time:timestamp" value="2024-01-17T15:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-17T16:00:00.000+00:00"/><string key="org:resource" value="Driver_1"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-18T11:00:00.000+00:00"/><string key="org:resource" value="Driver_1"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-18T11:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_018"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-18T08:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Priority_Pick"/><date key="time:timestamp" value="2024-01-18T09:00:00.000+00:00"/><string key="org:resource" value="Warehouse_A"/></event>
+        <event><string key="concept:name" value="Express_Pack"/><date key="time:timestamp" value="2024-01-18T09:30:00.000+00:00"/><string key="org:resource" value="Express_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-18T10:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-18T10:30:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Express_Dispatch"/><date key="time:timestamp" value="2024-01-18T11:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-18T11:30:00.000+00:00"/><string key="org:resource" value="Express_Driver"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-18T17:00:00.000+00:00"/><string key="org:resource" value="Express_Driver"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-18T17:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_019"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-19T09:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Pick_Items"/><date key="time:timestamp" value="2024-01-19T11:00:00.000+00:00"/><string key="org:resource" value="Warehouse_A"/></event>
+        <event><string key="concept:name" value="Pack_Order"/><date key="time:timestamp" value="2024-01-19T12:00:00.000+00:00"/><string key="org:resource" value="Packing_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-19T13:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-19T14:00:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Dispatch"/><date key="time:timestamp" value="2024-01-19T15:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-19T16:00:00.000+00:00"/><string key="org:resource" value="Driver_2"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-20T10:00:00.000+00:00"/><string key="org:resource" value="Driver_2"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-20T10:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+    
+    <trace>
+        <string key="concept:name" value="SHIP_020"/>
+        <event><string key="concept:name" value="Create_Order"/><date key="time:timestamp" value="2024-01-20T08:00:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+        <event><string key="concept:name" value="Pick_Items"/><date key="time:timestamp" value="2024-01-20T10:00:00.000+00:00"/><string key="org:resource" value="Warehouse_B"/></event>
+        <event><string key="concept:name" value="Pack_Order"/><date key="time:timestamp" value="2024-01-20T11:00:00.000+00:00"/><string key="org:resource" value="Packing_Team"/></event>
+        <event><string key="concept:name" value="Quality_Check"/><date key="time:timestamp" value="2024-01-20T12:00:00.000+00:00"/><string key="org:resource" value="QC_Inspector"/></event>
+        <event><string key="concept:name" value="Load_Truck"/><date key="time:timestamp" value="2024-01-20T14:00:00.000+00:00"/><string key="org:resource" value="Loading_Crew"/></event>
+        <event><string key="concept:name" value="Dispatch"/><date key="time:timestamp" value="2024-01-20T15:00:00.000+00:00"/><string key="org:resource" value="Dispatcher"/></event>
+        <event><string key="concept:name" value="In_Transit"/><date key="time:timestamp" value="2024-01-20T16:00:00.000+00:00"/><string key="org:resource" value="Driver_3"/></event>
+        <event><string key="concept:name" value="Deliver"/><date key="time:timestamp" value="2024-01-21T11:00:00.000+00:00"/><string key="org:resource" value="Driver_3"/></event>
+        <event><string key="concept:name" value="Confirm_Delivery"/><date key="time:timestamp" value="2024-01-21T11:15:00.000+00:00"/><string key="org:resource" value="Customer_Service"/></event>
+    </trace>
+</log>
